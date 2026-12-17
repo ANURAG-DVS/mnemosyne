@@ -61,7 +61,7 @@ Updated on 18 December 2026. Each completed phase below has executable checks. P
 - The neural integration test is opt-in and was run separately against real local all-minilm.
 - Three Python bridge tests pass.
 - TypeScript checks, Vite production build and headless Chrome checks pass.
-- The CI workflow includes Java, Python, API, benchmark, load, browser and recovery commands. Hosted CI execution remains unverified.
+- The CI workflow includes Java, Python, API, benchmark, load, browser and recovery commands. Hosted CI passed on GitHub Actions. See [the verified run](https://github.com/ANURAG-DVS/mnemosyne/actions/runs/50135735513).
 
 ## Remaining acceptance work
 
@@ -71,6 +71,6 @@ Updated on 18 December 2026. Each completed phase below has executable checks. P
 - Live Claude and authenticated hosted-agent validation.
 - Physical power-loss durability, larger workload and longer failure-injection studies.
 - Broader secret/PII corpora, accessibility checks and independent security review.
-- Hosted CI execution and representative deployment incident exercises.
+- Representative deployment incident exercises beyond the isolated restore drill.
 
 The local implementation has passed the phase checks described above. These remaining gates prevent a production-readiness claim.
