@@ -12,4 +12,4 @@ Added Git watching, source manifests, historical memory snapshots, quote validat
 
 Added dashboard tables, relationship navigation, verified editing, privacy controls, request boundaries, a measured load test and an isolated restore drill.
 
-Local Codex lifecycle capture was observed after reviewing the generated hooks through its supported UI. The small local model answered the context question incorrectly. The four-sample extraction experiment accepted one claim. Broader model quality, agent studies, hosted CI and independent review remain open in TASKS.md.
+Local Codex lifecycle capture was observed after reviewing the generated hooks through its supported UI. The small local model answered the context question incorrectly. The four-sample extraction experiment accepted one claim. Hosted GitHub Actions verification passed. Broader model quality, agent studies and independent review remain open in TASKS.md.

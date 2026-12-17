@@ -57,6 +57,13 @@
     "Semantic contradiction evaluation",
     "Representative coding-task experiments",
     "Live Claude and authenticated hosted agents",
-    "Independent audit and hosted CI"
-  ]
+    "Independent audit"
+  ],
+  "hostedCI": {
+    "url": "https://github.com/ANURAG-DVS/mnemosyne/actions/runs/50135735513",
+    "headSha": "08ac00e35534ecfad68e805401a8be60f34d8aaf",
+    "conclusion": "success",
+    "runner": "ubuntu-latest",
+    "durationSeconds": 102
+  }
 }
