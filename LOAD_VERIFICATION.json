@@ -1,0 +1,12 @@
+{
+  "requests": 180,
+  "concurrency": 8,
+  "p50Ms": 65.82095800000002,
+  "p95Ms": 184.335292,
+  "duplicatesRejected": 20,
+  "crossProjectIsolation": true,
+  "limits": [
+    "Small synthetic workstation test",
+    "No production throughput or durability guarantee"
+  ]
+}

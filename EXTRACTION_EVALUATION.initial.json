@@ -1,0 +1,45 @@
+{
+  "model": "qwen2.5:0.5b",
+  "provider": "local Ollama through FastAPI",
+  "samples": [
+    {
+      "category": "DEPENDENCY",
+      "evidence": "DEPENDENCY: The application uses PostgreSQL for persistent storage.",
+      "state": "FAILED",
+      "elapsedMs": 57347.519541,
+      "validClaims": 0,
+      "categoryCorrect": false
+    },
+    {
+      "category": "TODO",
+      "evidence": "TODO: Add a unit test for invalid authentication credentials.",
+      "state": "FAILED",
+      "elapsedMs": 46359.229125,
+      "validClaims": 0,
+      "categoryCorrect": false
+    },
+    {
+      "category": "DECISION",
+      "evidence": "DECISION: Keep the application in a modular monolith.",
+      "state": "FAILED",
+      "elapsedMs": 64073.43245800001,
+      "validClaims": 0,
+      "categoryCorrect": false
+    },
+    {
+      "category": "WARNING",
+      "evidence": "WARNING: Never persist passwords in application logs.",
+      "state": "FAILED",
+      "elapsedMs": 82343.828542,
+      "validClaims": 0,
+      "categoryCorrect": false
+    }
+  ],
+  "categoryAccuracy": 0,
+  "usage": [],
+  "limits": [
+    "Four explicit synthetic statements",
+    "Measures validated extraction, not coding task completion",
+    "Local inference cost excludes power and hardware"
+  ]
+}

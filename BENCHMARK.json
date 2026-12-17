@@ -1,0 +1,73 @@
+{
+  "generated": "2026-12-17T19:00:28.546Z",
+  "dataset": {
+    "repositories": 3,
+    "cases": 8,
+    "description": "Three synthetic projects with identical tasks, irrelevant active memories, experimental branch alternatives. Each query has one labelled relevant item. No agent task completion experiment."
+  },
+  "results": [
+    {
+      "mode": "NONE",
+      "recallAt5": 0,
+      "precisionAt5": 0,
+      "mrr": 0,
+      "latencyP50Ms": 7.779750000000149,
+      "latencyP95Ms": 23.025082999999995
+    },
+    {
+      "mode": "KEYWORD",
+      "recallAt5": 0.5,
+      "precisionAt5": 0.10000000000000003,
+      "mrr": 0.5,
+      "latencyP50Ms": 8.583333000000039,
+      "latencyP95Ms": 20.97829200000001
+    },
+    {
+      "mode": "VECTOR",
+      "recallAt5": 1,
+      "precisionAt5": 0.19999999999999996,
+      "mrr": 0.875,
+      "latencyP50Ms": 11.310000000000173,
+      "latencyP95Ms": 22.848541999999952
+    },
+    {
+      "mode": "HYBRID",
+      "recallAt5": 1,
+      "precisionAt5": 0.19999999999999996,
+      "mrr": 0.875,
+      "latencyP50Ms": 8.003541000000041,
+      "latencyP95Ms": 11.917041999999583
+    },
+    {
+      "mode": "GIT",
+      "recallAt5": 1,
+      "precisionAt5": 0.19999999999999996,
+      "mrr": 1,
+      "latencyP50Ms": 9.202208000000155,
+      "latencyP95Ms": 20.3550409999998
+    }
+  ],
+  "extraction": {
+    "method": "explicit category prefix, verbatim evidence",
+    "accuracy": 1
+  },
+  "staleness": {
+    "method": "one changed source per repository",
+    "accuracy": 1
+  },
+  "context": {
+    "averageByteTokenUpperBound": 989
+  },
+  "llm": {
+    "calls": 0,
+    "costUSD": 0
+  },
+  "taskCompletionAccuracy": null,
+  "limits": [
+    "Small synthetic corpus with known vocabulary",
+    "Concept-hash embeddings are not neural embeddings",
+    "Latency includes HTTP on this host",
+    "No summarization or inference calls made",
+    "Task completion requires a separately executed agent study"
+  ]
+}

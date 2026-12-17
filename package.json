@@ -1,0 +1,35 @@
+{
+  "name": "mnemosyne-local",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "mnemosyne": "cli/main.ts"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 tests/*.test.ts",
+    "build": "tsc --noEmit && vite build ui --outDir ../src/main/resources/static --emptyOutDir"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "ignore": "^7.0.5",
+    "lucide-react": "^0.548.0",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright-core": "^1.58.2",
+    "prettier": "^3.7.4",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

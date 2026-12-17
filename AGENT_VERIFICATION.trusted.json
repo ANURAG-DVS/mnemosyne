@@ -1,0 +1,19 @@
+{
+  "agent": "Codex CLI",
+  "provider": "local Ollama",
+  "model": "qwen2.5:0.5b",
+  "elapsedMs": 12585.93675,
+  "code": 0,
+  "answer": "The persistent database used by this repository is <database_name>.",
+  "timedOut": false,
+  "diagnostic": "",
+  "observableSessions": 3,
+  "contextAnswerCorrect": false,
+  "liveHooksObserved": true,
+  "trustMethod": "Reviewed the four generated hook commands in the supported /hooks UI",
+  "limits": [
+    "One local context question",
+    "Does not measure authenticated hosted sessions or coding task completion",
+    "No paid provider configured by this test"
+  ]
+}

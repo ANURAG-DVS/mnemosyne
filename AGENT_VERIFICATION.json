@@ -1,0 +1,18 @@
+{
+  "agent": "Codex CLI",
+  "provider": "local Ollama",
+  "model": "qwen2.5:0.5b",
+  "elapsedMs": 16475.923708,
+  "code": 0,
+  "answer": "db_cache",
+  "timedOut": false,
+  "diagnostic": "",
+  "observableSessions": 1,
+  "contextAnswerCorrect": false,
+  "liveHooksObserved": false,
+  "limits": [
+    "One local context question",
+    "Does not measure authenticated hosted sessions or coding task completion",
+    "No paid provider configured by this test"
+  ]
+}

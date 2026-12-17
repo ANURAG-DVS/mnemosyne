@@ -1,0 +1,48 @@
+name: verify
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r ai/requirements.lock && python -m unittest ai.test_app
+      - run: mvn -B verify
+      - run: |
+          sh scripts/setup.sh
+          set -a
+          . ./.env
+          set +a
+          docker compose up -d --wait
+          java -Xmx320m -jar target/mnemosyne-1.0.0.jar > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/actuator/health && break; sleep 1; done
+          npm test
+          node scripts/benchmark.ts
+          node scripts/load-test.ts
+          if command -v google-chrome; then
+            CHROME_PATH="$(command -v google-chrome)" node tests/ui.smoke.ts
+          fi
+          MNEMOSYNE_RECOVERY_DIR="$RUNNER_TEMP/mnemosyne-recovery" sh scripts/recovery-drill.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            BENCHMARK.json
+            LOAD_VERIFICATION.json
+            RECOVERY_VERIFICATION.json
+            dashboard*.png
+            target/surefire-reports
+            server.log

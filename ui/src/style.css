@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@theme {
+  --color-background: #0c1018;
+  --color-foreground: #e1e8f5;
+  --color-primary: #8ca9ff;
+  --color-muted: #8a96ac;
+}
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+}
+button,
+a {
+  cursor: pointer;
+}
+input,
+select,
+textarea {
+  background: #161e2d;
+  color: inherit;
+  border: 1px solid #33405a;
+  padding: 10px;
+  border-radius: 7px;
+}
+button {
+  border: 1px solid #33405a;
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+button:hover {
+  background: #26334c;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+body.light {
+  --color-background: #f1f4fa;
+  --color-foreground: #172238;
+}
+body.light input,
+body.light select {
+  background: white;
+}
+body.light .panel {
+  background: white;
+}
+.panel {
+  background: #121a28;
+  border: 1px solid #273247;
+  border-radius: 12px;
+  padding: 20px;
+}
+nav button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  color: #a5b3ce;
+}
+nav button.active {
+  background: #243557;
+  color: #c7d6ff;
+}
+label {
+  display: block;
+}
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+}

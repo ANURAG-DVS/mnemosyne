@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-18",
+  "java": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "typescript": {
+    "defaultPassed": 28,
+    "defaultSkipped": 1,
+    "neuralSeparatelyPassed": 1
+  },
+  "python": {
+    "tests": 3,
+    "failures": 0
+  },
+  "browser": {
+    "navigation": true,
+    "tables": true,
+    "relationshipSelection": true,
+    "evidence": true,
+    "verifiedEdit": true,
+    "privacyWrites": true
+  },
+  "load": {
+    "requests": 180,
+    "concurrency": 8,
+    "p50Ms": 65.82095800000002,
+    "p95Ms": 184.335292,
+    "duplicatesRejected": 20,
+    "crossProjectIsolation": true,
+    "limits": [
+      "Small synthetic workstation test",
+      "No production throughput or durability guarantee"
+    ]
+  },
+  "recovery": {
+    "verified": true,
+    "counts": "120,501,502,511",
+    "method": "custom dump restored into isolated database"
+  },
+  "extraction": {
+    "categoryAccuracy": 0.25,
+    "labelledSamples": 4,
+    "providerChargesUSD": 0,
+    "model": "local qwen2.5:0.5b"
+  },
+  "liveCodex": {
+    "lifecycleCaptureObserved": true,
+    "contextAnswerCorrect": false,
+    "hookTrust": "normal reviewed /hooks UI"
+  },
+  "jarSha256": "d41c7d7470f47184a0da7fd0ebe0db9dc3cda99ad89f4ef78cacc8ca1d10c34d",
+  "openGates": [
+    "General extraction quality",
+    "Semantic contradiction evaluation",
+    "Representative coding-task experiments",
+    "Live Claude and authenticated hosted agents",
+    "Independent audit and hosted CI"
+  ]
+}

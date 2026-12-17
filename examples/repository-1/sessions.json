@@ -1,0 +1,50 @@
+[
+  [
+    "auth",
+    "DECISION: Login sessions use signed cookies",
+    "authentication identity",
+    "src/auth.ts"
+  ],
+  [
+    "storage",
+    "ARCHITECTURE: PostgreSQL stores durable project records",
+    "database persistence",
+    "src/store.ts"
+  ],
+  [
+    "retry",
+    "FIX: Retry failures with exponential backoff",
+    "reconnect retries",
+    "src/client.ts"
+  ],
+  [
+    "cache",
+    "CONVENTION: Redis caches read results",
+    "caching memoization",
+    "src/cache.ts"
+  ],
+  [
+    "queue",
+    "ARCHITECTURE: Kafka carries background messages",
+    "broker messaging",
+    "src/queue.ts"
+  ],
+  [
+    "tls",
+    "WARNING: TLS encrypts API transport",
+    "encryption cipher",
+    "src/tls.ts"
+  ],
+  [
+    "quota",
+    "API_CONTRACT: Throttle clients above the quota",
+    "limit throttling",
+    "src/limits.ts"
+  ],
+  [
+    "deploy",
+    "TODO: Roll back a failed release",
+    "rollback deployment",
+    "src/deploy.ts"
+  ]
+]

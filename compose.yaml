@@ -1,0 +1,17 @@
+name: mnemosyne
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    ports: ["127.0.0.1:${PGPORT:-55439}:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run scripts/setup.sh}
+      POSTGRES_DB: mnemo
+    volumes: [data:/var/lib/postgresql/data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mnemo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  data:

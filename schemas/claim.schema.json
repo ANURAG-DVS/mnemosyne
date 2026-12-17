@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Extracted evidence-backed claims",
+  "type": "object",
+  "required": ["claims"],
+  "additionalProperties": false,
+  "properties": {
+    "claims": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["summary", "detail", "category", "confidence", "quote"],
+        "properties": {
+          "summary": { "type": "string", "maxLength": 180 },
+          "detail": { "type": "string", "maxLength": 16000 },
+          "category": {
+            "enum": [
+              "FACT",
+              "DECISION",
+              "ERROR",
+              "FIX",
+              "PREFERENCE",
+              "CONVENTION",
+              "ARCHITECTURE",
+              "DEPENDENCY",
+              "API_CONTRACT",
+              "TODO",
+              "WARNING",
+              "REJECTED_APPROACH"
+            ]
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "quote": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
