@@ -7,4 +7,3 @@ umask 077
 docker compose -p "${MNEMOSYNE_COMPOSE_PROJECT:-mnemosyne}" exec -T db pg_dump -U postgres -d mnemo -Fc > "$MNEMOSYNE_BACKUP_FILE.tmp"
 mv "$MNEMOSYNE_BACKUP_FILE.tmp" "$MNEMOSYNE_BACKUP_FILE"
 echo "Backup written"
-

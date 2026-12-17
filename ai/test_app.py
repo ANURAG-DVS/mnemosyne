@@ -37,4 +37,3 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
                 await completions(Request(model="local", messages=[]))
         self.assertEqual(error.exception.status_code, 502)
         self.assertNotIn("private", error.exception.detail)
-

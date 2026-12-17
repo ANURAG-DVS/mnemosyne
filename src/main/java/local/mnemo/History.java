@@ -56,4 +56,3 @@ class History {
   }catch(Exception e){throw new IllegalStateException("Invalid historical snapshot");}
  }
 }
-

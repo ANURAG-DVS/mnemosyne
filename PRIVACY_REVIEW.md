@@ -19,4 +19,3 @@ This review covers the local implementation and its tested boundaries. It is a s
 | Credentials | Private config files and recoverable project-token rotation | Interrupted-rotation test and old-token revocation pass. Operator credentials rotate through environment configuration |
 
 Before production acceptance, perform independent threat review, broader secret-corpus testing, accessibility review, workload-specific performance tests and an incident exercise with representative data. Keep the service on loopback until deployment controls are reviewed.
-

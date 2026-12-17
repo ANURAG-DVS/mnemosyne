@@ -68,4 +68,3 @@ class ExtractionApi {
   return db.queryForList("select id,event,kind,model,state,attempts,available from processing_jobs where repo=? order by id desc limit 100",api.scope(auth).repo());
  }
 }
-

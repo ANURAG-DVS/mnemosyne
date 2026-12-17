@@ -10,4 +10,3 @@ create table memory_validations(
  id bigserial primary key,memory uuid references memories on delete cascade,revision text not null,
  outcome text not null,reason text not null,created timestamptz not null default now()
 );
-

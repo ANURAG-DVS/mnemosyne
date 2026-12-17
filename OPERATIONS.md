@@ -41,4 +41,3 @@ The local Qwen 0.5B extraction experiment accepted one of four labelled examples
 Codex requires review of exact hook definitions through /hooks. The live local Codex question completed after disabling reasoning for Qwen. After normal review of the generated definitions in /hooks, live capture was observed, while the context answer remained incorrect. The hook contracts and executable adapter are tested independently. Authenticated hosted-agent sessions and meaningful coding-task studies remain open.
 
 The CI definition is checked locally through its individual commands. It has not been run by a remote CI host. A security self-review is provided, without independent audit or production qualification.
-

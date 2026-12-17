@@ -62,4 +62,3 @@ class Evidence {
   return new Support(true,"Source hashes or exact file quotes still support the memory");
  }
 }
-

@@ -43,4 +43,3 @@ async def completions(req: Request):
                               "completion_tokens": data.get("eval_count", 0)}}
     except (httpx.HTTPError, KeyError, ValueError):
         raise HTTPException(502, "Local inference unavailable")
-

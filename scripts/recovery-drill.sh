@@ -25,4 +25,3 @@ restored_counts=$(docker compose -p "${MNEMOSYNE_COMPOSE_PROJECT:-mnemosyne}" ex
 [ "$source_counts" = "$restored_counts" ]
 printf '{"verified":true,"counts":"%s","method":"custom dump restored into isolated database"}\n' "$restored_counts" > RECOVERY_VERIFICATION.json
 echo "Isolated database restore verified"
-

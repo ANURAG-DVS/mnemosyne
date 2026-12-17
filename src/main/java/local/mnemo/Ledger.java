@@ -21,4 +21,3 @@ class Ledger {
  }
  @jakarta.annotation.PreDestroy void close(){source.close();}
 }
-

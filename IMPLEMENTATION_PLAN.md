@@ -35,4 +35,3 @@ Verified locally. The load test has 180 requests at concurrency eight. Independe
 Accept live observable capture separately from model task correctness. Require independent coding-task tests for a representative task-completion claim.
 
 Local Codex capture was observed after normal hook review. Its one context answer was incorrect. Hosted/Claude runs and meaningful coding-task studies remain open. No paid provider was used during these checks.
-

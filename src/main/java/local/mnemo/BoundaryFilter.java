@@ -41,4 +41,3 @@ class BoundaryFilter extends OncePerRequestFilter {
   chain.doFilter(wrapped,response);
  }
 }
-

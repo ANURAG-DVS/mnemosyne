@@ -57,4 +57,3 @@ class EmbeddingApi {
   return Map.of("indexed",rows.size(),"model",request.model);
  }
 }
-

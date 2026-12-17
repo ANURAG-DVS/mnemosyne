@@ -11,4 +11,3 @@ create table processing_jobs(
  unique(event,kind,model)
 );
 create index job_ready on processing_jobs(state,available);
-
