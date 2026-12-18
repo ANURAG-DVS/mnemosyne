@@ -50,11 +50,12 @@ class ProcessingTest {
   processing.tick();assertEquals(1,db.queryForObject("select count(*) from memories where repo=?",Integer.class,ids[0]));
  }
  @Test void invalidClaimsStillRecordUsageAndRetryBoundedly(){
+  // Invalid model output is not trusted, but the job must not drop the memory: a deterministic fallback is stored.
   quote="unsupported quote";var ids=event();long job=processing.enqueue(ids[1],ids[0]);processing.tick();
-  assertEquals("FAILED",db.queryForObject("select state from processing_jobs where id=?",String.class,job));
+  assertEquals("DONE",db.queryForObject("select state from processing_jobs where id=?",String.class,job));
   assertEquals(1,db.queryForObject("select count(*) from token_usage where repo=?",Integer.class,ids[0]));
-  assertEquals(0,db.queryForObject("select count(*) from memories where repo=?",Integer.class,ids[0]));
-  assertEquals("FAILED",db.queryForObject("select state from processing_jobs where id=?",String.class,job));
+  assertEquals(1,db.queryForObject("select count(*) from memories where repo=?",Integer.class,ids[0]));
+  assertEquals("Uses postgres",db.queryForObject("select quote from memory_sources where event=?",String.class,ids[1]));
  }
  @Autowired org.springframework.transaction.PlatformTransactionManager manager;
  @Autowired Embeddings embeddings;

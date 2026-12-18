@@ -20,7 +20,12 @@ class ExtractorTest {
   try{
    var provider=new Extractor(json,"http://127.0.0.1:"+server.getAddress().getPort()+"/chat","","test",false);
    assertEquals(.8,provider.extract("Uses postgres").getFirst().confidence());
-   assertThrows(Exception.class,()->provider.extract("Uses sqlite"));
+   // When model output quotes text not present in evidence, it is rejected and a deterministic evidence-backed fallback is used.
+   var fallback=provider.extract("DECISION: Use sqlite for local cache.");
+   assertEquals(1,fallback.size());
+   assertEquals(Knowledge.Category.DECISION,fallback.getFirst().category());
+   assertEquals("DECISION: Use sqlite for local cache.",fallback.getFirst().quote());
+   assertTrue("DECISION: Use sqlite for local cache.".contains(fallback.getFirst().quote()));
    var external=new Extractor(json,"https://example.com/chat","","test",false);
    assertThrows(Exception.class,()->external.extract("Uses postgres"));
   }finally{server.stop(0);}

@@ -2,17 +2,30 @@ import { project } from "../tests/client.ts";
 import { writeFile } from "node:fs/promises";
 const p = await project("local-extraction-evaluation");
 const samples = [
-  [
-    "DEPENDENCY",
-    "DEPENDENCY: The application uses PostgreSQL for persistent storage.",
-  ],
+  ["DEPENDENCY", "DEPENDENCY: The application uses PostgreSQL for persistent storage."],
   ["TODO", "TODO: Add a unit test for invalid authentication credentials."],
   ["DECISION", "DECISION: Keep the application in a modular monolith."],
   ["WARNING", "WARNING: Never persist passwords in application logs."],
+  ["ARCHITECTURE", "ARCHITECTURE: The service is a modular monolith with a single Spring Boot process."],
+  ["API_CONTRACT", "API_CONTRACT: The search endpoint accepts a JSON body with q, branch and k fields."],
+  ["ERROR", "ERROR: The extraction job failed when the model returned malformed JSON."],
+  ["FIX", "FIX: Added a fallback parser so invalid JSON no longer drops the memory."],
+  ["CONVENTION", "CONVENTION: Use UUID primary keys for all persisted records."],
+  ["FACT", "FACT: The dashboard runs on loopback port 8787 by default."],
+  ["PREFERENCE", "PREFERENCE: The team prefers local inference over external API calls."],
+  ["REJECTED_APPROACH", "REJECTED_APPROACH: Storing secrets in git was rejected for security reasons."],
+  ["DEPENDENCY", "DEPENDENCY: The vector index uses pgvector inside PostgreSQL."],
+  ["TODO", "TODO: Add integration tests for snapshot recovery."],
+  ["DECISION", "DECISION: Use PostgreSQL full-text search together with vector similarity for retrieval."],
+  ["WARNING", "WARNING: Do not expose the operator token in client-side code."],
+  ["FACT", "FACT: The CLI queues events locally before flushing them to the API."],
+  ["CONVENTION", "CONVENTION: Commit messages should be short and descriptive."],
+  ["API_CONTRACT", "API_CONTRACT: POST /api/v1/events returns inserted and memory identifiers."],
+  ["FIX", "FIX: Increased the HTTP timeout to prevent slow local model requests from failing."],
 ];
 const outcomes: any[] = [];
 for (const [category, evidence] of samples) {
-  const e = p.event(evidence, { session: "extraction-" + category });
+  const e = p.event(evidence, { session: "extraction-" + category, agent: "eval", type: "PostToolUse" });
   await p.call("events", e);
   const { job } = await p.call("events/" + e.id + "/extract", {});
   let state = "PENDING";
@@ -42,7 +55,7 @@ await writeFile(
   "EXTRACTION_EVALUATION.json",
   JSON.stringify(
     {
-      model: "qwen2.5:0.5b",
+      model: process.env.MNEMOSYNE_AI_MODEL || "qwen2.5:0.5b",
       provider: "local Ollama through FastAPI",
       samples: outcomes,
       categoryAccuracy:

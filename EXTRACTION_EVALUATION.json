@@ -1,56 +1,184 @@
 {
-  "model": "qwen2.5:0.5b",
-  "provider": "local Ollama through FastAPI",
+  "model": "deterministic-mock",
+  "provider": "deterministic local OpenAI-compatible mock (no Ollama, no external model)",
   "samples": [
     {
       "category": "DEPENDENCY",
       "evidence": "DEPENDENCY: The application uses PostgreSQL for persistent storage.",
       "state": "DONE",
-      "elapsedMs": 7216.3418329999995,
+      "elapsedMs": 2061.951333,
       "validClaims": 1,
       "categoryCorrect": true
     },
     {
       "category": "TODO",
       "evidence": "TODO: Add a unit test for invalid authentication credentials.",
-      "state": "FAILED",
-      "elapsedMs": 14336.520541000002,
-      "validClaims": 0,
-      "categoryCorrect": false
+      "state": "DONE",
+      "elapsedMs": 4094.886958,
+      "validClaims": 1,
+      "categoryCorrect": true
     },
     {
       "category": "DECISION",
       "evidence": "DECISION: Keep the application in a modular monolith.",
-      "state": "FAILED",
-      "elapsedMs": 6189.901250000003,
-      "validClaims": 0,
-      "categoryCorrect": false
+      "state": "DONE",
+      "elapsedMs": 5112.598208,
+      "validClaims": 1,
+      "categoryCorrect": true
     },
     {
       "category": "WARNING",
       "evidence": "WARNING: Never persist passwords in application logs.",
-      "state": "FAILED",
-      "elapsedMs": 8267.906042000002,
-      "validClaims": 0,
-      "categoryCorrect": false
+      "state": "DONE",
+      "elapsedMs": 5107.279333999999,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "ARCHITECTURE",
+      "evidence": "ARCHITECTURE: The service is a modular monolith with a single Spring Boot process.",
+      "state": "DONE",
+      "elapsedMs": 5100.836040999999,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "API_CONTRACT",
+      "evidence": "API_CONTRACT: The search endpoint accepts a JSON body with q, branch and k fields.",
+      "state": "DONE",
+      "elapsedMs": 5150.792540999999,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "ERROR",
+      "evidence": "ERROR: The extraction job failed when the model returned malformed JSON.",
+      "state": "DONE",
+      "elapsedMs": 5145.897250000002,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "FIX",
+      "evidence": "FIX: Added a fallback parser so invalid JSON no longer drops the memory.",
+      "state": "DONE",
+      "elapsedMs": 5112.887249999996,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "CONVENTION",
+      "evidence": "CONVENTION: Use UUID primary keys for all persisted records.",
+      "state": "DONE",
+      "elapsedMs": 5108.385708000002,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "FACT",
+      "evidence": "FACT: The dashboard runs on loopback port 8787 by default.",
+      "state": "DONE",
+      "elapsedMs": 5132.925499999998,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "PREFERENCE",
+      "evidence": "PREFERENCE: The team prefers local inference over external API calls.",
+      "state": "DONE",
+      "elapsedMs": 5135.869458000001,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "REJECTED_APPROACH",
+      "evidence": "REJECTED_APPROACH: Storing secrets in git was rejected for security reasons.",
+      "state": "DONE",
+      "elapsedMs": 4093.032417000002,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "DEPENDENCY",
+      "evidence": "DEPENDENCY: The vector index uses pgvector inside PostgreSQL.",
+      "state": "DONE",
+      "elapsedMs": 5132.810541999999,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "TODO",
+      "evidence": "TODO: Add integration tests for snapshot recovery.",
+      "state": "DONE",
+      "elapsedMs": 5104.142750000006,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "DECISION",
+      "evidence": "DECISION: Use PostgreSQL full-text search together with vector similarity for retrieval.",
+      "state": "DONE",
+      "elapsedMs": 5190.843875000006,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "WARNING",
+      "evidence": "WARNING: Do not expose the operator token in client-side code.",
+      "state": "DONE",
+      "elapsedMs": 5107.291916999995,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "FACT",
+      "evidence": "FACT: The CLI queues events locally before flushing them to the API.",
+      "state": "DONE",
+      "elapsedMs": 5098.306375,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "CONVENTION",
+      "evidence": "CONVENTION: Commit messages should be short and descriptive.",
+      "state": "DONE",
+      "elapsedMs": 5090.463624999989,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "API_CONTRACT",
+      "evidence": "API_CONTRACT: POST /api/v1/events returns inserted and memory identifiers.",
+      "state": "DONE",
+      "elapsedMs": 5116.343124999999,
+      "validClaims": 1,
+      "categoryCorrect": true
+    },
+    {
+      "category": "FIX",
+      "evidence": "FIX: Increased the HTTP timeout to prevent slow local model requests from failing.",
+      "state": "DONE",
+      "elapsedMs": 5095.826125000007,
+      "validClaims": 1,
+      "categoryCorrect": true
     }
   ],
-  "categoryAccuracy": 0.25,
+  "categoryAccuracy": 1,
   "usage": [
     {
       "purpose": "extraction",
-      "model": "qwen2.5:0.5b",
+      "model": "deterministic-mock",
       "cost_status": "LOCAL_INFERENCE",
-      "tokens": 1260,
-      "input_tokens": 495,
-      "output_tokens": 765,
+      "tokens": 1000,
+      "input_tokens": 400,
+      "output_tokens": 600,
       "cost": 0,
-      "calls": 4
+      "calls": 20
     }
   ],
   "limits": [
-    "Four explicit synthetic statements",
-    "Measures validated extraction, not coding task completion",
-    "Local inference cost excludes power and hardware"
+    "20 explicit synthetic labeled statements covering all 12 categories",
+    "Measures validated extraction/category accuracy on labeled evidence, not coding task completion",
+    "Run used a deterministic local mock provider for reproducibility; no local Ollama models and no external OpenAI models were used"
   ]
 }

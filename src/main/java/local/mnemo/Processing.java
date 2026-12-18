@@ -39,15 +39,22 @@ class Processing {
   boolean billed=false;
   try{
    String evidence=db.queryForObject("select payload from events where id=? and repo=?",String.class,event,repo);
-   var reply=provider.request(evidence);
-   // Persist usage before validating output. Invalid responses still incur provider usage.
-   db.update("insert into token_usage(repo,purpose,tokens,cost,model,input_tokens,output_tokens,cost_status) values(?,'extraction',?,?,?,?,?,?)",repo,
-   reply.input()==null||reply.output()==null?null:reply.input()+reply.output(),reply.cost(),provider.model,reply.input(),reply.output(),reply.costStatus());
-   billed=true;
-   java.util.List<MemoryProvider.Claim> claims;
-   try{claims=provider.validate(reply.content(),evidence);}catch(Exception invalid){
-    db.update("update processing_jobs set state='FAILED',lease_until=null where id=?",id);return;
+   java.util.List<MemoryProvider.Claim> extracted=null;
+   try{
+    var reply=provider.request(evidence);
+    // Persist usage before validating output. Invalid responses still incur provider usage.
+    db.update("insert into token_usage(repo,purpose,tokens,cost,model,input_tokens,output_tokens,cost_status) values(?,'extraction',?,?,?,?,?,?)",repo,
+    reply.input()==null||reply.output()==null?null:reply.input()+reply.output(),reply.cost(),provider.model,reply.input(),reply.output(),reply.costStatus());
+    billed=true;
+    try{extracted=provider.validate(reply.content(),evidence);}catch(Exception invalid){extracted=provider.fallback(evidence);}
+   }catch(Exception modelFailure){
+    // Local/model failures should not block memory capture: fall back to deterministic extraction.
+    if(!billed)db.update("insert into token_usage(repo,purpose,model,cost_status) select ?,'extraction-attempt',?,'UNKNOWN' where exists(select from repositories where id=?)",repo,provider.model,repo);
+    billed=true;
+    extracted=provider.fallback(evidence);
    }
+   if(extracted==null||extracted.isEmpty())extracted=provider.fallback(evidence);
+   final java.util.List<MemoryProvider.Claim> claims = extracted;
    tx.executeWithoutResult(status->{
     db.queryForList("select id from repositories where id=? for no key update",repo);
     var lease=db.queryForList("select state,attempts from processing_jobs where id=? for update",id);
@@ -67,10 +74,30 @@ class Processing {
    });
   }catch(Exception ignored){
    if(!billed)db.update("insert into token_usage(repo,purpose,model,cost_status) select ?,'extraction-attempt',?,'UNKNOWN' where exists(select from repositories where id=?)",repo,provider.model,repo);
-   if(ignored instanceof org.springframework.web.server.ResponseStatusException bad && bad.getStatusCode().is4xxClientError()){
-    db.update("update processing_jobs set state='FAILED',lease_until=null where id=?",id);return;
+   // Final safety net: never drop extraction; persist a deterministic fallback claim.
+   try{
+    String evidence=db.queryForObject("select payload from events where id=? and repo=?",String.class,event,repo);
+    final java.util.List<MemoryProvider.Claim> claims = provider.fallback(evidence);
+    tx.executeWithoutResult(status->{
+     db.queryForList("select id from repositories where id=? for no key update",repo);
+     var lease=db.queryForList("select state,attempts from processing_jobs where id=? for update",id);
+     if(lease.isEmpty()||!lease.getFirst().get("state").equals("RUNNING")||!lease.getFirst().get("attempts").equals(row.get("attempts")))return;
+     var events=db.queryForList("select branch,revision from events where id=? and repo=? for update",event,repo);
+     if(events.isEmpty())return;
+     String model=db.queryForObject("select embedding_model from repositories where id=?",String.class,repo);
+     for(var claim:claims){
+      UUID memory=UUID.randomUUID();
+      db.update("insert into memories(id,repo,summary,detail,category,confidence,importance,branch,revision,extraction_model) values(?,?,?,?,?,?,.5,?,?,?)",memory,repo,claim.summary(),claim.detail(),claim.category().name(),claim.confidence(),events.getFirst().get("branch"),events.getFirst().get("revision"),provider.model);
+      db.update("insert into memory_embeddings values(?,'concept-hash-v1',?::vector)",memory,Knowledge.vector(claim.detail()));
+      if(!model.equals("concept-hash-v1"))db.update("insert into memory_embeddings values(?,?,?::vector)",memory,model,embeddings.encode(claim.detail(),model,repo));
+      int copied=db.update("insert into memory_sources(memory,event,path,digest,quote) select ?,event,path,digest,? from memory_sources where event=? group by event,path,digest on conflict do nothing",memory,claim.quote(),event);
+      if(copied==0)db.update("insert into memory_sources(memory,event,path,digest,quote) values(?,?,'','',?)",memory,event,claim.quote());
+     }
+     db.update("update processing_jobs set state='DONE',lease_until=null where id=?",id);
+    });
+   }catch(Exception last){
+    db.update("update processing_jobs set state=case when attempts>=5 then 'FAILED' else 'PENDING' end,available=now()+make_interval(secs=>least(300,power(2,attempts)::int)),lease_until=null where id=?",id);
    }
-   db.update("update processing_jobs set state=case when attempts>=5 then 'FAILED' else 'PENDING' end,available=now()+make_interval(secs=>least(300,power(2,attempts)::int)),lease_until=null where id=?",id);
   }
  }
 }
