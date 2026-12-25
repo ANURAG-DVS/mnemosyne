@@ -1,5 +1,6 @@
 {
   "name": "mnemosyne-local",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -37,5 +38,15 @@
   },
   "optionalDependencies": {
     "@huggingface/transformers": "^3.8.1"
-  }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "cli",
+    "schemas",
+    "src/main/resources/static",
+    "README.md",
+    "LICENSE"
+  ]
 }

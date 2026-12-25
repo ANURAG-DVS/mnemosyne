@@ -1,3 +1,4 @@
+import { coordination } from "./coordination.ts";
 import ignore from "ignore";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -35,7 +36,7 @@ function countTokens(text: string) {
   return countBpe(text, ordinary);
 }
 function openStore(c: Config, create = false) {
-  const dir = join(c.root ?? process.cwd(), ".mnemosyne"),
+  const dir = join(c.stateRoot ?? c.root ?? process.cwd(), ".mnemosyne"),
     path = join(dir, "local.db");
   if (!lstatSync(dir).isDirectory()) throw Error("Invalid storage directory");
   if (create) closeSync(openSync(path, "wx", 0o600));
@@ -81,6 +82,14 @@ function openStore(c: Config, create = false) {
       throw e;
     }
   }
+  if (!create && db.prepare("pragma user_version").get()!.user_version === 1) {
+    db.exec("begin immediate");
+    if (db.prepare("pragma user_version").get()!.user_version === 1)
+      db.exec(
+        "alter table memories add column verified text; alter table active_claims add column worktree_id text default ''; alter table handoff_messages add column kind text default 'REDIRECT'; alter table handoff_messages add column path text default ''; pragma user_version=2",
+      );
+    db.exec("commit");
+  }
   return db;
 }
 export function initialize(c: Config, name: string) {
@@ -100,8 +109,8 @@ export function initialize(c: Config, name: string) {
   }
 }
 const selection =
-  "select m.*,substr(m.detail,1,180) summary,m.event evidence,(select group_concat(path) from memory_sources where memory=m.id) files from memories m";
-async function validatePath(db: DatabaseSync, c: Config, path: string) {
+  "select m.*,json_extract((select envelope from events where id=m.event),'$.worktreeId') worktree_id,json_extract((select envelope from events where id=m.event),'$.agentId') agent_id,substr(m.detail,1,180) summary,m.event evidence,(select group_concat(path) from memory_sources where memory=m.id) files from memories m";
+export async function validatePath(db: DatabaseSync, c: Config, path: string) {
   const rules = JSON.parse(
     String(
       db.prepare("select ignored_paths from projects").get()!.ignored_paths,
@@ -143,8 +152,12 @@ async function ingest(db: DatabaseSync, c: Config, raw: any, batch = false) {
       throw Error("Invalid event field");
     event[key] = redact(raw[key]);
   }
-  event.files = {};
-  event.sourceQuotes = {};
+  event.worktreeId = redact(
+    String(raw.worktreeId ?? c.worktreeId ?? "primary"),
+  ).slice(0, 128);
+  event.agentId = redact(String(raw.agentId ?? event.agent)).slice(0, 128);
+  event.files = Object.create(null);
+  event.sourceQuotes = Object.create(null);
   const anchors: Record<string, string> = {};
   for (const [path, digest] of Object.entries(raw.files ?? {})) {
     await validatePath(db, c, path);
@@ -175,6 +188,7 @@ async function ingest(db: DatabaseSync, c: Config, raw: any, batch = false) {
     "SessionEnd",
     "Stop",
     "PreCompact",
+    "PreCompress",
     "PostCompact",
   ].includes(event.type);
   const vector =
@@ -275,6 +289,31 @@ async function ingest(db: DatabaseSync, c: Config, raw: any, batch = false) {
       event.commit,
       event.timestamp,
     );
+    const assertion =
+      /^(?:FACT|DECISION|SETTLED_DECISION|CONVENTION|DEPENDENCY|API_CONTRACT):\s*([\w./-]+\.[\w-]+)\s*=\s*([^\r\n]{1,200})$/;
+    const property = assertion.exec(event.payload.trim().split("\n", 1)[0]);
+    if (property) {
+      for (const old of db
+        .prepare(
+          "select id,detail from memories where branch=? and id<>? and status<>'SUPERSEDED'",
+        )
+        .all(event.branch, id)) {
+        const previous = assertion.exec(
+          String(old.detail).trim().split("\n", 1)[0],
+        );
+        if (
+          previous?.[1] === property[1] &&
+          previous[2].trim() !== property[2].trim()
+        ) {
+          db.prepare(
+            "insert or ignore into memory_relationships values(?,?,'CONTRADICTS')",
+          ).run(id, old.id);
+          db.prepare(
+            "update memories set status='STALE',verified=null,reason='Conflicting explicit assertions require resolution' where id in (?,?)",
+          ).run(id, old.id);
+        }
+      }
+    }
     db.prepare("update memories set durability=? where id=?").run(
       JSON.stringify(durableFields(category, event.payload)),
       id,
@@ -522,8 +561,12 @@ function brief(db: DatabaseSync, url: URL, legacy: boolean) {
       files: r.files,
       event: r.event,
       commit: r.revision,
-      checked_revision:r.checked_revision,
-      state: !url.searchParams.get("head")||url.searchParams.get("head")===r.checked_revision?r.reason:"STALE_NEEDS_CHECK",
+      checked_revision: r.checked_revision,
+      state:
+        !url.searchParams.get("head") ||
+        url.searchParams.get("head") === r.checked_revision
+          ? r.reason
+          : "STALE_NEEDS_CHECK",
     });
   for (const r of db
     .prepare(
@@ -533,7 +576,7 @@ function brief(db: DatabaseSync, url: URL, legacy: boolean) {
     add(4, r);
   for (const r of db
     .prepare(
-      "select message from handoff_messages where branch=? order by created desc,id",
+      "select id,message,kind,path from handoff_messages where branch=? order by created desc,id",
     )
     .all(branch))
     add(4, r);
@@ -627,6 +670,8 @@ export async function embeddedApi(
     if (route === "events" || route === "memories")
       return await ingest(db, c, body);
     if (route === "search") return await search(db, body);
+    const coordinated = await coordination(db, c, route, method, body, url);
+    if (coordinated !== undefined) return coordinated;
     if (
       route === "projects/" + c.project + "/recovery-brief" ||
       route === "projects/" + c.project + "/context"
@@ -704,7 +749,7 @@ export async function embeddedApi(
         await validatePath(db, c, body.path);
         const changed = db
           .prepare(
-            "insert into active_claims values(?,?,?,?,?) on conflict(id) do update set expires=excluded.expires where owner=excluded.owner and branch=excluded.branch and path=excluded.path",
+            "insert into active_claims(id,branch,path,owner,expires) values(?,?,?,?,?) on conflict(id) do update set expires=excluded.expires where owner=excluded.owner and branch=excluded.branch and path=excluded.path",
           )
           .run(
             body.id,
@@ -718,7 +763,7 @@ export async function embeddedApi(
         if (typeof body.message !== "string" || body.message.length > 2000)
           throw Error("Invalid message");
         db.prepare(
-          "insert or ignore into handoff_messages values(?,?,?,?)",
+          "insert or ignore into handoff_messages(id,branch,message,created) values(?,?,?,?)",
         ).run(
           body.id,
           redact(body.branch),
@@ -757,7 +802,12 @@ export async function embeddedApi(
           throw Error("Invalid manifest");
       }
       db.exec("begin immediate");
-      db.prepare("insert or replace into git_observations values(?,?,?,?)").run(redact(body.branch),redact(body.commit),Number(Boolean(body.dirty)),JSON.stringify(body.files));
+      db.prepare("insert or replace into git_observations values(?,?,?,?)").run(
+        redact(body.branch),
+        redact(body.commit),
+        Number(Boolean(body.dirty)),
+        JSON.stringify(body.files),
+      );
       for (const memory of db
         .prepare(
           "select id from memories where branch=? and status<>'SUPERSEDED'",
@@ -767,7 +817,11 @@ export async function embeddedApi(
           .prepare("select * from memory_sources where memory=?")
           .all(memory.id);
         if (!sources.length) continue;
-        let valid = true,
+        let valid = !db
+            .prepare(
+              "select 1 from memory_relationships r join memories other on other.id=case when r.origin=? then r.target else r.origin end where (r.origin=? or r.target=?) and r.kind='CONTRADICTS' and other.status<>'SUPERSEDED'",
+            )
+            .get(memory.id, memory.id, memory.id),
           symbol = false;
         for (const s of sources) {
           const path = String(s.path);
@@ -825,11 +879,12 @@ export async function embeddedApi(
           "insert into memory_versions(memory,snapshot) values(?,?)",
         ).run(id, JSON.stringify(row));
         db.prepare(
-          "update memories set category=?,status=?,durability=? where id=?",
+          "update memories set category=?,status=?,durability=?,verified=case when ?='ACTIVE' then current_timestamp else null end where id=?",
         ).run(
           body.category ?? row.category,
           body.status,
           JSON.stringify(durableFields(body.category ?? row.category, detail)),
+          body.status,
           id,
         );
         db.exec("commit");
@@ -846,6 +901,11 @@ export async function embeddedApi(
       }
       return {
         ...row,
+        versions: db
+          .prepare(
+            "select snapshot,changed from memory_versions where memory=? order by rowid desc",
+          )
+          .all(id),
         sources: db
           .prepare("select * from memory_sources where memory=?")
           .all(id),
@@ -942,7 +1002,7 @@ export async function migrateToServer(c: Config, target: Config) {
     capture("recovery", "select rowid as key,* from recovery_usage");
     for (let i = 0; i < state.length; i += 16)
       await api(target, "migration/state", state.slice(i, i + 16));
-    const root = c.root ?? process.cwd();
+    const root = c.stateRoot ?? c.root ?? process.cwd();
     await durableWrite(
       join(root, ".mnemosyne/config.json"),
       JSON.stringify({ ...target, root: undefined }, null, 2),

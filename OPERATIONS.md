@@ -41,3 +41,14 @@ The local Qwen 0.5B extraction experiment accepted one of four labelled examples
 Codex requires review of exact hook definitions through /hooks. The live local Codex question completed after disabling reasoning for Qwen. After normal review of the generated definitions in /hooks, live capture was observed, while the context answer remained incorrect. The hook contracts and executable adapter are tested independently. Authenticated hosted-agent sessions and meaningful coding-task studies remain open.
 
 The [GitHub Actions verification run](https://github.com/ANURAG-DVS/mnemosyne/actions/runs/50135735513) passed build, Java, Python, API, browser, benchmark, load and recovery checks. A security self-review is provided, without independent audit or production qualification.
+
+## Harness configuration
+
+`mnemosyne install --all` writes project-level settings and rules. Installer entries point at the current Node binary and CLI checkout. Review the generated files before sharing them. Existing entries with the Mnemosyne name are preserved. An existing JSONC config requires a manual merge of the generated OpenCode snippet. Windsurf uses its user-scoped MCP configuration, so the installer emits a workspace snippet for manual merge instead of editing the user's home directory. Launch project MCP servers with the intended checkout as their working directory.
+
+- Codex reads project MCP entries from `.codex/config.toml`. Use `/hooks` to review the exact hook commands. [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp)
+- Claude uses `.mcp.json` for project MCP and ingests PreCompact stdout while preparing its compaction summary. [Claude hooks](https://code.claude.com/docs/en/hooks), [Claude MCP](https://code.claude.com/docs/en/mcp)
+- Cursor uses `.cursor/mcp.json` and workspace rules under `.cursor/rules`. [Cursor MCP](https://cursor.com/guides/coding-agent-mcp), [Cursor rules](https://cursor.com/docs/context/rules)
+- In Windsurf, use the MCP settings page to merge `.windsurf/mnemosyne-mcp.json`. The workspace rule is under `.windsurf/rules`. [Windsurf MCP](https://docs.windsurf.com/windsurf/cascade/mcp)
+- OpenCode reads the project's MCP block and instruction paths. Use its configuration schema when merging into JSONC. [OpenCode configuration](https://opencode.ai/docs/config/)
+- Gemini reads project MCP and hooks from `.gemini/settings.json`. PreCompress captures a lifecycle signal. SessionStart can return context. [Gemini hooks](https://geminicli.com/docs/hooks/reference/), [Gemini MCP](https://geminicli.com/docs/tools/mcp-server/)

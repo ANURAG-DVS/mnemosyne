@@ -14,6 +14,8 @@ class Search {
  record Query(String q,String branch,String commit,String file,Category category,Integer k,Integer budget,Mode mode,String error,String status){}
  static final String BASE="""
  select m.id,m.repo,r.project_id,m.summary,m.detail,m.category,m.durability::text durability,m.branch,m.revision,m.created,m.verified,m.confidence,m.importance,m.status,m.extraction_model,b.model,
+ (select e.worktree_id from events e join memory_sources s on s.event=e.id where s.memory=m.id order by e.id limit 1) worktree_id,
+ (select e.agent_id from events e join memory_sources s on s.event=e.id where s.memory=m.id order by e.id limit 1) agent_id,
  (select string_agg(distinct event::text,',') from memory_sources where memory=m.id) as evidence,
  (select string_agg(path,',') from memory_sources where memory=m.id) as files
  from memories m join repositories r on r.id=m.repo join memory_embeddings b on b.memory=m.id and b.model=r.embedding_model

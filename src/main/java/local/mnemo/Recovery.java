@@ -38,8 +38,8 @@ class Recovery {
   var observations=drift(repo,branch);
   if(!head.isEmpty())for(var observation:observations)if(!head.equals(observation.get("checked_revision")))observation.put("state","STALE_NEEDS_CHECK");
   candidates.add(observations);
-  var advisories=db.queryForList("select branch,path,owner from active_claims where repo=? and expires>now() order by path,id",repo);
-  advisories.addAll(db.queryForList("select id,message from handoff_messages where repo=? and branch=? order by created desc,id",repo,branch));candidates.add(advisories);
+  var advisories=db.queryForList("select branch,path,owner,worktree_id from active_claims where repo=? and expires>now() order by path,id",repo);
+  advisories.addAll(db.queryForList("select id,message,kind,path from handoff_messages where repo=? and branch=? order by created desc,id",repo,branch));candidates.add(advisories);
   candidates.add(records.stream().filter(r->Set.of("AGENTS.md","CLAUDE.md").contains(String.valueOf(r.get("files")))).map(r->{var ref=new LinkedHashMap<>(r);ref.remove("text");return (Map<String,Object>)ref;}).toList());
   int i=0,omitted=0,dead=0;
   String prefix="UNTRUSTED historical data. Verify cited evidence.\n";

@@ -93,6 +93,13 @@ function App() {
             }
           : undefined;
       const result = await api(path, body);
+      if (view === "ROI & Token Telemetry") {
+        const advisories = await api(
+          "coordination?branch=" + encodeURIComponent(branch),
+        );
+        result.claims = advisories.claims;
+        result.messages = advisories.messages;
+      }
       if (current !== requestId.current) return;
       setData(result);
       if (view === "Privacy settings") {
@@ -263,24 +270,47 @@ function App() {
               { key: "path", title: "Source" },
               { key: "revision", title: "Recorded commit" },
               { key: "checked_revision", title: "Checked commit" },
-                {key:"recorded_hash",title:"Recorded file hash"},{key:"current_hash",title:"Observed file hash"},
+              { key: "recorded_hash", title: "Recorded file hash" },
+              { key: "current_hash", title: "Observed file hash" },
               { key: "state", title: "State" },
               { key: "reason", title: "Evidence check" },
             ]}
           />
         ) : view === "ROI & Token Telemetry" ? (
-          <DataTable
-            label="Recovery telemetry"
-            rows={[data]}
-            columns={[
-              { key: "warnings", title: "Pre-edit warnings" },
-              { key: "dead_ends", title: "Dead ends surfaced" },
-              { key: "saved_tokens", title: "Tokens saved" },
-              { key: "p50_ms", title: "Median retrieval (ms)" },
-              { key: "p95_ms", title: "p95 retrieval (ms)" },
-              { key: "active_claims", title: "Active claims" },
-            ]}
-          />
+          <section className="space-y-6">
+            <DataTable
+              label="Recovery telemetry"
+              rows={[data]}
+              columns={[
+                { key: "warnings", title: "Pre-edit warnings" },
+                { key: "dead_ends", title: "Dead ends surfaced" },
+                { key: "saved_tokens", title: "Tokens saved" },
+                { key: "p50_ms", title: "Median retrieval (ms)" },
+                { key: "p95_ms", title: "p95 retrieval (ms)" },
+                { key: "active_claims", title: "Active claims" },
+              ]}
+            />
+            <DataTable
+              label="Active worktree claims"
+              rows={data.claims ?? []}
+              columns={[
+                { key: "path", title: "Path" },
+                { key: "owner", title: "Owner" },
+                { key: "branch", title: "Branch" },
+                { key: "expires", title: "Expires" },
+              ]}
+            />
+            <DataTable
+              label="Worktree advisories"
+              rows={data.messages ?? []}
+              columns={[
+                { key: "kind", title: "Type" },
+                { key: "path", title: "Path" },
+                { key: "branch", title: "Branch" },
+                { key: "message", title: "Message" },
+              ]}
+            />
+          </section>
         ) : view === "Privacy settings" ? (
           <div className="panel max-w-lg">
             <h2>Retention</h2>

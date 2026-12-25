@@ -108,3 +108,9 @@ SQLite FTS5 indexes memory text with insert, update and delete triggers. BM25 an
 The executable SQLite DDL is in `cli/engine/schema.sql`. PostgreSQL migrations V6–V9 introduce recovery, migration receipts, structured durability and the last checked Git manifest. Migration reserves the local writer, uploads sanitized events in order, imports scoped state and replaces the private config after successful completion. A retry uses the same destination and identifiers. Pending hook events stay in the queue. The private pre-migration database remains on disk.
 
 Recovery prioritizes invariants directly from repository state, independently of general search rank or age. Explicit privacy retention and purge still apply. Both engines count the complete rendered brief with cl100k_base BPE. This budget covers injected context, excluding transport JSON and a model's conversation wrapper.
+
+## Run 2 ecosystem boundary
+
+Linked worktrees resolve the primary project using Git's common directory and check the registered worktree backlink. The primary project stores the shared credential and embedded store. File validation runs in the caller's checkout. Events preserve branch, worktree and agent identity. Advisory claims expire automatically from query results, and renewal and release match repository, worktree and owner.
+
+The stdio server in `cli/mcp/index.ts` uses the shared CLI transport and backend routes. `cli/mcp/tools.ts` owns compact projection, exact token accounting, symbol-aware recording and the pre-edit lookup. Dashboard telemetry uses the same coordination rows. Harness settings live in `cli/adapters/`. SQLite schema version 2 and PostgreSQL V10 add claim identity and typed handoff messages.

@@ -46,7 +46,7 @@ public class Api {
   var s=scope(auth);
   return db.query("select p.id,p.name,p.retention,p.ignored_paths,r.embedding_model,r.id from projects p join repositories r on r.project_id=p.id where r.id=? and p.id=?",(rs,i)->Map.of("id",rs.getObject(1),"name",rs.getString(2),"retention",rs.getInt(3),"ignored_paths",Arrays.asList((String[])rs.getArray(4).getArray()),"embedding_model",rs.getString(5),"repo",rs.getObject(6)),s.repo,s.project);
  }
- record Event(UUID id,UUID project,UUID repo,String session,String agent,Instant timestamp,String type,String branch,String commit,String payload,Map<String,String> files,Category category,UUID resolves,Map<String,String> sourceQuotes,Map<String,String> symbolHashes){}
+ record Event(UUID id,UUID project,UUID repo,String session,String agent,Instant timestamp,String type,String branch,String commit,String payload,Map<String,String> files,Category category,UUID resolves,Map<String,String> sourceQuotes,Map<String,String> symbolHashes,String worktreeId,String agentId){}
  @PostMapping({"/events","/memories"}) Object save(@RequestHeader("Authorization") String auth,@RequestBody Event e){return ingest(scope(auth),e);}
  @PostMapping("/events/batch") Object batch(@RequestHeader("Authorization") String auth,@RequestBody List<Event> events){
   check(events.size()<=50);var s=scope(auth);return events.stream().map(e->ingest(s,e)).toList();
@@ -65,10 +65,10 @@ public class Api {
   if(e.files!=null){check(e.files.size()<=32);e.files.forEach((k,v)->{check(v.matches("[a-f0-9]{64}|missing"));files.put(path(k),v);});}
   privacy.checkPaths(s.project,files.keySet());
   var inferred=e.category==null?classify(body):e.category;
-  String digest=hash(List.of(kind,branch,rev,body,files,inferred==Category.ERROR?e.id:"",String.valueOf(e.category),String.valueOf(e.resolves),e.sourceQuotes==null?"":new TreeMap<>(e.sourceQuotes).toString()).toString());
+  String digest=hash(List.of(kind,branch,rev,body,files,clean(e.worktreeId),clean(e.agentId),inferred==Category.ERROR?e.id:"",String.valueOf(e.category),String.valueOf(e.resolves),e.sourceQuotes==null?"":new TreeMap<>(e.sourceQuotes).toString()).toString());
   db.update("insert into sessions(repo,sid,agent) values(?,?,?) on conflict do nothing",s.repo,sid,field(e.agent));
-  int n=db.update("insert into events(id,repo,sid,occurred,kind,branch,revision,payload,hash) values(?,?,?,?,?,?,?,?,?) on conflict do nothing",e.id,s.repo,sid,Timestamp.from(e.timestamp),kind,branch,rev,body,digest);
-  if(n==0||body.isBlank()||Set.of("PreToolUse","SessionStart","SessionEnd","Stop","PreCompact","PostCompact").contains(kind))return Map.of("inserted",n);
+  int n=db.update("insert into events(id,repo,sid,occurred,kind,branch,revision,payload,hash,worktree_id,agent_id) values(?,?,?,?,?,?,?,?,?,?,?) on conflict do nothing",e.id,s.repo,sid,Timestamp.from(e.timestamp),kind,branch,rev,body,digest,e.worktreeId==null?null:field(e.worktreeId),e.agentId==null?null:field(e.agentId));
+  if(n==0||body.isBlank()||Set.of("PreToolUse","SessionStart","SessionEnd","Stop","PreCompact","PreCompress","PostCompact").contains(kind))return Map.of("inserted",n);
   var cat=inferred;
   if(cat==Category.ERROR && Boolean.TRUE.equals(db.queryForObject("select exists(select from error_fingerprints f join memories m on m.id=f.memory where m.repo=? and m.branch=? and f.fingerprint=?)",Boolean.class,s.repo,branch,fingerprint(body))))cat=Category.REJECTED_APPROACH;
   if(cat==Category.FACT){

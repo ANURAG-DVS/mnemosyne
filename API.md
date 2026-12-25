@@ -58,3 +58,17 @@ The first line of `context` frames all records as untrusted. The remainder is JS
 Use explicit event categories or a leading category label. For a structured checkpoint send `ACTIVE_HANDOFF: {"goal":"…","completedSteps":[],"modifiedFiles":[],"openBlockers":[],"exactNextStep":"…","settledDoubts":[]}` as payload. The other structured field contracts are in `schemas/durability.json`. Existing prose memories remain readable. Failed techniques can record an unknown root cause as null. `symbolHashes` maps file paths with exact source quotes to SHA-256 hashes of declaration blocks. Git sync accepts `symbols`, a path-to-hash-list manifest. A changed anchored block requires review even if a different block contains the old quote.
 
 PATCH /memories/{id} additionally accepts optional category. Pin sets INVARIANT, Verify sets ACTIVE and Supersede sets SUPERSEDED. Source-event cascade deletion uses DELETE. Embedded config specifies mode, project, repo and key. Existing configs without mode use the server. The server-only operator token registers projects. `migrate --to-server URL` accepts HTTPS or loopback HTTP and retries against the original destination after interruption.
+
+## Run 2 coordination and disclosure
+
+| Route | Contract |
+|---|---|
+| GET /coordination | Optional branch and worktree plus repeated file paths. Returns active advisory claims, typed messages and relevant active constraints and failure evidence. A claim belonging to the caller's worktree is omitted. |
+| POST /coordination/claim | Send `id,branch,path,owner,worktree,ttl`. TTL is 10–3600 seconds. An identical claim renews the expiry. |
+| POST /coordination/release | Send `id,owner,worktree`. Returns the number of matching leases removed. |
+| POST /coordination/message | Send `id,branch,kind,path?,message`. Kinds are REDIRECT, COLLISION, DEAD_END_BROADCAST and DONE. |
+| GET /memory-timeline | Optional file, commit and error filters. Error text is normalized to the same fingerprint used at ingestion. |
+| POST /disclosure | Send measured cl100k_base token counts `flat,index` for the same result set. The difference contributes to recovery telemetry. |
+| GET /team-memories | Active, verified INVARIANT and SETTLED_DECISION records for review and export. |
+
+Event envelopes accept optional `worktreeId` and `agentId`. MCP reads local workspace identity at launch and redacts and validates paths through the common engine API. Every MCP result is framed as untrusted. The eight tool names are `mnemosyne_recover_context`, `mnemosyne_search_index`, `mnemosyne_get_evidence`, `mnemosyne_check_before_edit`, `mnemosyne_record`, `mnemosyne_timeline`, `mnemosyne_handoff`, and `mnemosyne_verify_or_forget`. Explicit mutation requires a human-confirmation parameter. Resources live at `mnemosyne://repo/invariants`, `mnemosyne://repo/handoff/latest` and `mnemosyne://repo/dead-ends`.

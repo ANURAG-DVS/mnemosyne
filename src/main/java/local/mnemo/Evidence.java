@@ -6,9 +6,9 @@ import java.util.regex.*;
 @Service
 class Evidence {
  final JdbcTemplate db;Evidence(JdbcTemplate db){this.db=db;}
- static final Pattern ASSERTION=Pattern.compile("^(?:FACT|DECISION|CONVENTION|DEPENDENCY|API_CONTRACT):\\s*([a-zA-Z0-9_./-]+)\\.([a-zA-Z0-9_-]+)\\s*=\\s*([^\\r\\n]{1,200})$");
+ static final Pattern ASSERTION=Pattern.compile("^(?:FACT|DECISION|SETTLED_DECISION|CONVENTION|DEPENDENCY|API_CONTRACT):\\s*([a-zA-Z0-9_./-]+)\\.([a-zA-Z0-9_-]+)\\s*=\\s*([^\\r\\n]{1,200})$");
  void assertion(UUID memory,UUID repo,String branch,String body){
-  var match=ASSERTION.matcher(body.strip());if(!match.matches())return;
+  var match=ASSERTION.matcher(body.strip().lines().findFirst().orElse(""));if(!match.matches())return;
   String subject=match.group(1),property=match.group(2),value=match.group(3).strip();
   db.update("insert into memory_assertions values(?,?,?,?) on conflict(memory) do update set subject=excluded.subject,property=excluded.property,value=excluded.value",memory,subject,property,value);
   var conflicts=db.queryForList("""

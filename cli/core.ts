@@ -43,6 +43,8 @@ export function redact(s: string) {
 }
 export type Config = {
   root?: string;
+  stateRoot?: string;
+  worktreeId?: string;
   mode?: "embedded" | "server";
   project: string;
   repo: string;
@@ -51,12 +53,40 @@ export type Config = {
   capturePrompts: boolean;
   queueRetentionDays?: number;
   failedRetentionDays?: number;
+  requestTimeoutMs?: number;
 };
 export async function config(root: string): Promise<Config> {
-  const c = JSON.parse(
-    await readFile(resolve(root, ".mnemosyne/config.json"), "utf8"),
+  const common = git(
+    root,
+    "rev-parse",
+    "--path-format=absolute",
+    "--git-common-dir",
   );
-  return { ...c, root };
+  const gitDir = git(root, "rev-parse", "--absolute-git-dir");
+  const top = git(root, "rev-parse", "--show-toplevel");
+  const linked =
+    common.endsWith("/.git") && gitDir.startsWith(common + "/worktrees/");
+  if (linked) {
+    const backlink = (await readFile(resolve(gitDir, "gitdir"), "utf8")).trim();
+    if ((await realpath(backlink)) !== (await realpath(resolve(top, ".git"))))
+      throw Error("Git worktree registration mismatch");
+  }
+  const stateRoot = linked
+    ? resolve(common, "..")
+    : top === "unknown"
+      ? root
+      : top;
+  const dir = resolve(stateRoot, ".mnemosyne"),
+    path = resolve(dir, "config.json");
+  if (!(await lstat(dir)).isDirectory() || !(await lstat(path)).isFile())
+    throw Error("Invalid project configuration");
+  const c = JSON.parse(await readFile(path, "utf8"));
+  return {
+    ...c,
+    root: top === "unknown" ? root : top,
+    stateRoot,
+    worktreeId: linked ? hash(gitDir).slice(0, 24) : "primary",
+  };
 }
 export async function api(
   c: Config,
@@ -79,7 +109,7 @@ export async function api(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(2000),
+    signal: AbortSignal.timeout(c.requestTimeoutMs ?? 2000),
   });
   if (!r.ok) throw Error("API " + r.status);
   return r.json() as Promise<any>;
@@ -169,6 +199,8 @@ export async function adapt(root: string, c: Config, agent: string, raw: any) {
     repo: c.repo,
     session: String(raw.session_id || "generic"),
     agent,
+    worktreeId: c.worktreeId,
+    agentId: agent,
     timestamp: new Date().toISOString(),
     type,
     branch: git(root, "branch", "--show-current"),

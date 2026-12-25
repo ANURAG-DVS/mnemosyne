@@ -1,16 +1,9 @@
 #!/usr/bin/env -S node --experimental-strip-types
 import { randomBytes, randomUUID } from "node:crypto";
-import {
-  mkdir,
-  writeFile,
-  readFile,
-  rename,
-  readdir,
-  unlink,
-} from "node:fs/promises";
-import { resolve, dirname } from "node:path";
+import { mkdir, writeFile, readFile, readdir, unlink } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {Worker} from "node:worker_threads";
+import { Worker } from "node:worker_threads";
 import { spawn } from "node:child_process";
 import {
   api,
@@ -26,7 +19,9 @@ import {
   maintainQueue,
   allowed,
 } from "./core.ts";
-const root = process.cwd(),
+const workingDirectory = process.cwd();
+const topLevel = git(workingDirectory, "rev-parse", "--show-toplevel");
+const root = topLevel === "unknown" ? workingDirectory : topLevel,
   [cmd, ...args] = process.argv.slice(2);
 async function input() {
   let s = "";
@@ -38,6 +33,24 @@ async function input() {
 }
 async function main() {
   if (cmd === "init") {
+    const linked = git(root, "rev-parse", "--absolute-git-dir").includes(
+      "/.git/worktrees/",
+    );
+    if (linked) await config(root);
+    if (!(await allowed(root, ".gitignore")))
+      throw Error("Cannot update excluded .gitignore");
+    let old = "";
+    try {
+      old = await readFile(".gitignore", "utf8");
+    } catch (e: any) {
+      if (e.code !== "ENOENT") throw e;
+    }
+    if (!old.split("\n").includes(".mnemosyne/"))
+      await durableWrite(resolve(root, ".gitignore"), old + "\n.mnemosyne/\n");
+    if (linked) {
+      console.log("Using shared repository memory");
+      return;
+    }
     await mkdir(".mnemosyne", { mode: 0o700 });
     const mode =
       args.includes("--server") ||
@@ -65,14 +78,6 @@ async function main() {
     await writeFile(".mnemosyne/config.json", JSON.stringify(c, null, 2), {
       mode: 0o600,
     });
-    if (!(await allowed(root, ".gitignore")))
-      throw Error("Cannot update excluded .gitignore");
-    let old = "";
-    try {
-      old = await readFile(".gitignore", "utf8");
-    } catch {}
-    if (!old.split("\n").includes(".mnemosyne/"))
-      await writeFile(".gitignore", old + "\n.mnemosyne/\n");
     if (mode === "embedded") {
       const branch = git(root, "branch", "--show-current") || "detached",
         commit = git(root, "rev-parse", "HEAD");
@@ -121,6 +126,12 @@ async function main() {
     return;
   }
   const c = await config(root);
+  if (cmd === "sync-docs") {
+    await (
+      await import("./adapters/team.ts")
+    ).syncDocs(c, args.includes("--managed"));
+    return;
+  }
   if (cmd === "dashboard") {
     if (c.mode === "embedded")
       (await import("./engine/dashboard.ts")).serveDashboard(
@@ -173,29 +184,59 @@ async function main() {
     return;
   }
   if (cmd === "recovery-brief") {
-    const query=new URLSearchParams({budget:String(Number(args[0]??600)),branch:git(root,"branch","--show-current")||"detached",head:git(root,"rev-parse","HEAD")});
-    const dirty=git(root,"diff","--name-only","-z","HEAD");
-    for(const file of dirty.split("\0").filter(Boolean).slice(0,32)){
-      if(await allowed(root,file))query.append("file",file);
+    const query = new URLSearchParams({
+      budget: String(Number(args[0] ?? 600)),
+      branch: git(root, "branch", "--show-current") || "detached",
+      head: git(root, "rev-parse", "HEAD"),
+    });
+    const dirty = git(root, "diff", "--name-only", "-z", "HEAD");
+    for (const file of dirty.split("\0").filter(Boolean).slice(0, 32)) {
+      if (await allowed(root, file)) query.append("file", file);
     }
-    console.log((await api(c,"projects/"+c.project+"/recovery-brief?"+query)).context);
+    console.log(
+      (await api(c, "projects/" + c.project + "/recovery-brief?" + query))
+        .context,
+    );
     return;
   }
   if (cmd === "hook" || cmd === "ingest") {
-    const raw=await input(),agent=args[0]||"generic";
-    let e:{files:Record<string,string>}|null=null;
-    if(cmd==="hook"){
-      e=await new Promise(resolve=>{
-        const start=performance.now();
-        const worker=new Worker(new URL("./capture-worker.ts",import.meta.url),{workerData:{root,config:c,agent,raw}});
-        const timer=setTimeout(()=>{worker.unref();void worker.terminate();resolve(null);},Math.max(0,150-(performance.now()-start)));
-        worker.once("message",result=>{clearTimeout(timer);resolve(result);});
-        worker.once("error",()=>{clearTimeout(timer);resolve(null);});
+    const raw = await input(),
+      agent = args[0] || "generic";
+    let e: { files: Record<string, string> } | null = null;
+    const inputPaths =
+      raw.tool_input?.file_path || raw.tool_input?.path || raw.files?.length;
+    if (cmd === "hook" && !inputPaths) {
+      const event = await adapt(root, c, agent, raw);
+      if (event) await enqueue(root, event, 80);
+      e = event;
+    } else if (cmd === "hook") {
+      e = await new Promise((resolve) => {
+        const start = performance.now();
+        const worker = new Worker(
+          new URL("./capture-worker.ts", import.meta.url),
+          { workerData: { root, config: c, agent, raw } },
+        );
+        const timer = setTimeout(
+          () => {
+            worker.unref();
+            void worker.terminate();
+            resolve(null);
+          },
+          Math.max(0, 150 - (performance.now() - start)),
+        );
+        worker.once("message", (result) => {
+          clearTimeout(timer);
+          resolve(result);
+        });
+        worker.once("error", () => {
+          clearTimeout(timer);
+          resolve(null);
+        });
       });
-    }else{
-      const event=await adapt(root,c,agent,raw);
-      if(event)await enqueue(root,event);
-      e=event;
+    } else {
+      const event = await adapt(root, c, agent, raw);
+      if (event) await enqueue(root, event);
+      e = event;
     }
     const child = spawn(
       process.execPath,
@@ -206,7 +247,12 @@ async function main() {
     const preEdit =
       raw.hook_event_name === "PreToolUse" &&
       ["Edit", "Write", "MultiEdit", "apply_patch"].includes(raw.tool_name);
-    if (raw.hook_event_name === "SessionStart" || (preEdit && e)) {
+    if (
+      ["SessionStart", "PreCompact", "PreCompress"].includes(
+        raw.hook_event_name,
+      ) ||
+      (preEdit && e)
+    ) {
       try {
         const b = await api(
           c,
@@ -219,6 +265,11 @@ async function main() {
               .map((path) => "&file=" + encodeURIComponent(path))
               .join(""),
         );
+        if (raw.hook_event_name === "PreCompact" && agent === "claude") {
+          console.log(b.context);
+          return;
+        }
+        if (["PreCompress", "PreCompact"].includes(raw.hook_event_name)) return;
         console.log(
           JSON.stringify({
             hookSpecificOutput: {
@@ -249,70 +300,17 @@ async function main() {
     return;
   }
   if (cmd === "install") {
-    const agent = args[0];
-    if (!["codex", "claude"].includes(agent))
-      throw Error("Choose codex or claude");
-    const dir = agent === "codex" ? ".codex" : ".claude",
-      path =
-        dir + "/" + (agent === "codex" ? "hooks.json" : "settings.local.json");
-    await mkdir(dir, { recursive: true });
-    let current: any = {};
-    try {
-      current = JSON.parse(await readFile(path, "utf8"));
-    } catch (e: any) {
-      if (e.code !== "ENOENT") throw e;
-    }
-    const quote = (s: string) => "'" + s.replaceAll("'", "'\\''") + "'";
-    const command =
-      quote(process.execPath) +
-      " " +
-      quote(fileURLToPath(import.meta.url)) +
-      " hook " +
-      agent;
-    const events = [
-      "SessionStart",
-      "PostToolUse",
-      "PreToolUse",
-      "Stop",
-      "SessionEnd",
-      ...(c.capturePrompts ? ["UserPromptSubmit"] : []),
-      ...(agent === "claude" ? ["PostToolUseFailure"] : []),
-    ];
-    current.hooks ||= {};
-    for (const event of events) {
-      const old = current.hooks[event] || [];
-      if (
-        !old.some((g: any) => g.hooks?.some((h: any) => h.command === command))
-      )
-        old.push({
-          ...(event === "PreToolUse"
-            ? { matcher: "Edit|Write|MultiEdit|apply_patch" }
-            : {}),
-          hooks: [
-            {
-              type: "command",
-              command,
-              timeout: agent === "codex" && event === "SessionEnd" ? 3 : 4,
-            },
-          ],
-        });
-      current.hooks[event] = old;
-    }
-    await writeFile(path + ".tmp", JSON.stringify(current, null, 2), {
-      mode: 0o600,
-    });
-    await rename(path + ".tmp", path);
-    console.log(
-      "Installed " +
-        path +
-        (agent === "codex"
-          ? ". Review and trust the exact hooks with /hooks in Codex."
-          : ""),
+    const { install } = await import("./adapters/install.ts");
+    await install(
+      c.root ?? root,
+      args[0],
+      fileURLToPath(import.meta.url),
+      c.capturePrompts,
     );
     return;
   }
   if (cmd === "rotate-token") {
-    const pending = resolve(root, ".mnemosyne/rotation.pending");
+    const pending = resolve(c.stateRoot ?? root, ".mnemosyne/rotation.pending");
     let next = "";
     try {
       next = await readFile(pending, "utf8");
@@ -326,8 +324,18 @@ async function main() {
       await api({ ...c, key: next }, "projects");
     }
     await durableWrite(
-      resolve(root, ".mnemosyne/config.json"),
-      JSON.stringify({ ...c, key: next }, null, 2),
+      resolve(c.stateRoot ?? root, ".mnemosyne/config.json"),
+      JSON.stringify(
+        {
+          ...c,
+          root: undefined,
+          stateRoot: undefined,
+          worktreeId: undefined,
+          key: next,
+        },
+        null,
+        2,
+      ),
     );
     await unlink(pending);
     console.log("Project token rotated");
@@ -378,6 +386,8 @@ async function main() {
       repo: c.repo,
       session: "manual",
       agent: "generic",
+      worktreeId: c.worktreeId,
+      agentId: "generic",
       timestamp: new Date(),
       type: "manual",
       branch: git(root, "branch", "--show-current"),
@@ -445,7 +455,7 @@ async function main() {
     return;
   }
   throw Error(
-    "Commands: init install status search remember forget sync snapshot watch recovery-brief migrate doctor ingest flush retry queue-clean rotate-token mcp",
+    "Commands: init install status search remember forget sync snapshot watch recovery-brief sync-docs dashboard migrate doctor ingest flush retry queue-clean rotate-token mcp",
   );
 }
 main().catch((e) => {
