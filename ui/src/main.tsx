@@ -6,6 +6,9 @@ import "./style.css";
 import { Records, DataTable } from "./data.js";
 const views = [
   "Overview",
+  "Compaction Shield Monitor",
+  "Live Staleness & Git Drift Inspector",
+  "ROI & Token Telemetry",
   "Projects",
   "Sessions",
   "Memory explorer",
@@ -50,19 +53,29 @@ function App() {
     setError("");
     setSelected(null);
     try {
-      const path = ["Overview", "Token usage", "Retrieval analytics"].includes(
-        view,
-      )
-        ? "analytics"
-        : view === "Projects" || view === "Privacy settings"
-          ? "projects"
-          : view === "Sessions"
-            ? "sessions"
-            : view === "Memory relationships"
-              ? "relationships"
-              : view === "Git timeline"
-                ? "timeline"
-                : "search";
+      const path =
+        view === "Compaction Shield Monitor"
+          ? "projects/" +
+            (await api("projects"))[0].id +
+            "/recovery-brief?branch=" +
+            encodeURIComponent(branch)
+          : view === "Live Staleness & Git Drift Inspector"
+            ? "git/drift?branch=" + encodeURIComponent(branch)
+            : view === "ROI & Token Telemetry"
+              ? "telemetry"
+              : ["Overview", "Token usage", "Retrieval analytics"].includes(
+                    view,
+                  )
+                ? "analytics"
+                : view === "Projects" || view === "Privacy settings"
+                  ? "projects"
+                  : view === "Sessions"
+                    ? "sessions"
+                    : view === "Memory relationships"
+                      ? "relationships"
+                      : view === "Git timeline"
+                        ? "timeline"
+                        : "search";
       const body =
         path === "search"
           ? {
@@ -215,6 +228,59 @@ function App() {
         )}
         {!data ? (
           <p className="text-muted">Loading project data…</p>
+        ) : view === "Compaction Shield Monitor" ? (
+          <section className="panel">
+            <h2>
+              {data.tokens} of {data.budget} tokens
+            </h2>
+            {Object.entries(
+              JSON.parse(data.context.slice(data.context.indexOf("\n") + 1)),
+            ).map(([title, rows]) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                {(rows as any[]).length ? (
+                  (rows as any[]).map((r, i) => (
+                    <p key={i} className="my-2">
+                      {r.text ?? r.message ?? r.reason ?? r.path ?? r.files}{" "}
+                      <small>
+                        {[r.commit, r.event, r.evidence, r.files]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-muted">No records in this brief.</p>
+                )}
+              </section>
+            ))}
+          </section>
+        ) : view === "Live Staleness & Git Drift Inspector" ? (
+          <DataTable
+            label="Git evidence comparison"
+            rows={data}
+            columns={[
+              { key: "path", title: "Source" },
+              { key: "revision", title: "Recorded commit" },
+              { key: "checked_revision", title: "Checked commit" },
+                {key:"recorded_hash",title:"Recorded file hash"},{key:"current_hash",title:"Observed file hash"},
+              { key: "state", title: "State" },
+              { key: "reason", title: "Evidence check" },
+            ]}
+          />
+        ) : view === "ROI & Token Telemetry" ? (
+          <DataTable
+            label="Recovery telemetry"
+            rows={[data]}
+            columns={[
+              { key: "warnings", title: "Pre-edit warnings" },
+              { key: "dead_ends", title: "Dead ends surfaced" },
+              { key: "saved_tokens", title: "Tokens saved" },
+              { key: "p50_ms", title: "Median retrieval (ms)" },
+              { key: "p95_ms", title: "p95 retrieval (ms)" },
+              { key: "active_claims", title: "Active claims" },
+            ]}
+          />
         ) : view === "Privacy settings" ? (
           <div className="panel max-w-lg">
             <h2>Retention</h2>
@@ -355,6 +421,33 @@ function App() {
                   >
                     Evidence
                   </Button>
+                  {["Verify", "Pin as Invariant", "Supersede"].map((action) => (
+                    <Button
+                      key={action}
+                      onClick={() =>
+                        act(() =>
+                          api(
+                            "memories/" + m.id,
+                            {
+                              summary: m.summary,
+                              detail: m.detail,
+                              status:
+                                action === "Supersede"
+                                  ? "SUPERSEDED"
+                                  : "ACTIVE",
+                              category:
+                                action === "Pin as Invariant"
+                                  ? "INVARIANT"
+                                  : undefined,
+                            },
+                            "PATCH",
+                          ),
+                        )
+                      }
+                    >
+                      {action}
+                    </Button>
+                  ))}
                   <Button
                     onClick={() =>
                       act(() => api("feedback", { id: m.id, vote: 1 }))
@@ -379,7 +472,7 @@ function App() {
                         act(() => api("memories/" + m.id, undefined, "DELETE"));
                     }}
                   >
-                    Delete
+                    Purge (cascade)
                   </Button>
                 </div>
               </article>

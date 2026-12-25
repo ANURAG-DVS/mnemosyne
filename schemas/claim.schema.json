@@ -13,8 +13,14 @@
         "additionalProperties": false,
         "required": ["summary", "detail", "category", "confidence", "quote"],
         "properties": {
-          "summary": { "type": "string", "maxLength": 180 },
-          "detail": { "type": "string", "maxLength": 16000 },
+          "summary": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 16000
+          },
           "category": {
             "enum": [
               "FACT",
@@ -28,11 +34,22 @@
               "API_CONTRACT",
               "TODO",
               "WARNING",
-              "REJECTED_APPROACH"
+              "REJECTED_APPROACH",
+              "INVARIANT",
+              "SETTLED_DECISION",
+              "DEAD_END",
+              "ACTIVE_HANDOFF"
             ]
           },
-          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-          "quote": { "type": "string", "minLength": 1 }
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     }

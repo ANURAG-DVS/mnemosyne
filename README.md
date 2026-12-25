@@ -10,7 +10,7 @@ A local-first project by [ANURAG-DVS](https://github.com/ANURAG-DVS).
 
 Local persistent development memory built with Java 21, Spring Boot, PostgreSQL pgvector, a TypeScript CLI and a React dashboard.
 
-The verified default workflow captures an observable event, sanitizes it, queues it locally, stores evidence in PostgreSQL, creates a verbatim memory, retrieves it within a project boundary and produces a cited briefing. Optional model extraction accepts an explicitly configured OpenAI-compatible endpoint.
+The server workflow captures an observable event, sanitizes it, queues it locally, stores evidence in PostgreSQL, creates a verbatim memory, retrieves it within a project boundary and produces a cited briefing. Optional model extraction accepts an explicitly configured OpenAI-compatible endpoint.
 
 ## Project highlights
 
@@ -49,7 +49,21 @@ flowchart LR
 
 ![Memory relationships using synthetic verification data](dashboard-relationships.png)
 
-## Run on Apple Silicon
+## Start with Node 24
+
+From the Mnemosyne checkout, install dependencies with `npm ci`. Run the CLI from the repository you want to remember.
+
+```sh
+cd /path/to/your/repository
+node /absolute/path/to/mnemosyne/cli/main.ts init
+node /absolute/path/to/mnemosyne/cli/main.ts remember 'INVARIANT: Never rewrite a signed release tag.'
+node /absolute/path/to/mnemosyne/cli/main.ts recovery-brief 600
+node /absolute/path/to/mnemosyne/cli/main.ts doctor --json
+```
+
+With no server configuration, initialization creates a private SQLite database, reads repository direction files and scans Git. For offline use set `MNEMOSYNE_MODEL_DOWNLOAD=false`. Set `MNEMOSYNE_EMBEDDINGS=false` to select lexical retrieval even with a cached model. For the embedded dashboard, run `npm run build` once in the Mnemosyne checkout, then run the CLI's `dashboard` command in your project. Connect with the project token from its private config.
+
+## Run the Spring server on Apple Silicon
 
 Install an ARM Java 21 JDK, Maven 3.9+, Node 24 and Docker or Colima. The development setup runs Java natively and only PostgreSQL in a VM. With Colima, a two CPU, 2 GB VM is sufficient for this small test workload.
 
@@ -62,7 +76,7 @@ Open [the dashboard](http://127.0.0.1:8787). API documentation is at [Swagger UI
 
 The setup script generates independent database and operator credentials in a permission-restricted .env file. Keep that file outside version control. A project token is generated during initialization and is separate from the operator token.
 
-## Initialize a repository
+## Initialize a server-backed repository
 
 Use the absolute CLI path from this checkout. Node 24 executes the TypeScript directly.
 

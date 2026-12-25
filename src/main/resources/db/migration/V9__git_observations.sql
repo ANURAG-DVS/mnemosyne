@@ -1,0 +1,1 @@
+create table git_observations(repo uuid references repositories on delete cascade,branch text,revision text not null,dirty boolean not null,manifest jsonb not null,checked timestamptz default now(),primary key(repo,branch));

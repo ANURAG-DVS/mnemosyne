@@ -1,5 +1,6 @@
 import { project } from "../tests/client.ts";
 import { writeFile } from "node:fs/promises";
+if(!process.env.MNEMOSYNE_AI_MODEL||/mock|fixture/i.test(process.env.MNEMOSYNE_AI_MODEL))throw Error("Supply a real model for LLM evaluation");
 const p = await project("local-extraction-evaluation");
 const samples = [
   ["DEPENDENCY", "DEPENDENCY: The application uses PostgreSQL for persistent storage."],
@@ -39,7 +40,7 @@ for (const [category, evidence] of samples) {
   }
   const memories = await p.call("search", { q: "", k: 100, budget: 32000 });
   const extracted = memories.filter(
-    (m: any) => m.evidence === e.id && m.extraction_model,
+    (m: any) => m.evidence === e.id && m.extraction_model && m.extraction_model !== "deterministic-verbatim",
   );
   outcomes.push({
     category,
@@ -55,12 +56,13 @@ await writeFile(
   "EXTRACTION_EVALUATION.json",
   JSON.stringify(
     {
-      model: process.env.MNEMOSYNE_AI_MODEL || "qwen2.5:0.5b",
+      llm: {model: process.env.MNEMOSYNE_AI_MODEL,
       provider: "local Ollama through FastAPI",
       samples: outcomes,
       categoryAccuracy:
         outcomes.filter((x) => x.categoryCorrect).length / outcomes.length,
-      usage,
+      usage},
+      deterministic: {measured:false},
       limits: [
         "Four explicit synthetic statements",
         "Measures validated extraction, not coding task completion",

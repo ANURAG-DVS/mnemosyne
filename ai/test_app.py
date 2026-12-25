@@ -26,6 +26,11 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(captured["options"]["num_predict"], 512)
         self.assertEqual(captured["format"]["type"], "object")
 
+    async def test_rejects_unrelated_response_schema(self):
+        with self.assertRaises(HTTPException) as error:
+            await completions(Request(model="local", messages=[], response_format={"type": "json_object"}))
+        self.assertEqual(error.exception.status_code, 422)
+
     async def test_failed_local_provider_returns_sanitized_error(self):
         class Client:
             async def __aenter__(self): return self

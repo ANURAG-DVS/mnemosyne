@@ -48,6 +48,10 @@ class Evidence {
  }
  record Support(boolean valid,String reason){}
  Support support(List<Map<String,Object>> sources,Map<String,String> files,Map<String,String> excerpts){
+  return support(sources,files,excerpts,Map.of());
+ }
+ Support support(List<Map<String,Object>> sources,Map<String,String> files,Map<String,String> excerpts,Map<String,List<String>> symbols){
+  boolean anchored=false;
   if(sources.isEmpty())return new Support(false,"No file evidence");
   for(var source:sources){
    String path=source.get("path").toString(),digest=source.get("digest").toString(),quote=source.get("quote").toString();
@@ -55,10 +59,12 @@ class Evidence {
    String current=files.get(path);
    if(current==null||current.equals("missing"))return new Support(false,"Source removed");
    if(digest.equals(current))continue;
+   var anchor=source.getOrDefault("symbol_hash","").toString();
+   if(!anchor.isEmpty()){if(!symbols.getOrDefault(path,List.of()).contains(anchor))return new Support(false,"Anchored symbol changed");anchored=true;continue;}
    // A quote must have been explicitly tied to this file when the memory was recorded.
    String excerpt=excerpts.get(path);
    if(quote.isBlank()||excerpt==null||!excerpt.contains(quote))return new Support(false,"Changed source does not establish prior support");
   }
-  return new Support(true,"Source hashes or exact file quotes still support the memory");
+  return new Support(true,anchored?"Unchanged symbol hash supports the exact source quote":"Source hashes or exact file quotes still support the memory");
  }
 }

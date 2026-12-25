@@ -1,6 +1,6 @@
 # Architecture
 
-Mnemosyne uses a single Spring Boot application. PostgreSQL provides evidence storage, text search, vectors and referential cleanup. The CLI runs separately inside the agent lifecycle and uses disk to absorb short service outages.
+Mnemosyne selects an embedded SQLite engine or a Spring Boot service through the same CLI request function. PostgreSQL provides evidence storage, text search, vectors and referential cleanup. The CLI runs separately inside the agent lifecycle and uses disk to absorb short service outages.
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ Verbatim extraction keeps observable evidence without inventing conclusions. Pre
 
 ## Retrieval
 
-A materialized CTE first selects authorized repository rows and requested validity. Keyword and cosine ranks are calculated over this scope. Hybrid scoring sums reciprocal ranks with a denominator offset of ten and modest confidence, importance, feedback and recency adjustments. Git mode adds branch and file relevance. Duplicate normalized descriptions are removed, and the result budget is applied after ranking.
+A materialized nearest-neighbor query applies repository, active model, revision, category and validity filters before a bounded cosine-distance sort. The score stage combines the nearest candidates with matching lexical and Git evidence. Hybrid scoring sums reciprocal ranks with a denominator offset of ten and modest confidence, importance, feedback and recency adjustments. Git mode adds branch and file relevance. Duplicate normalized descriptions are removed, and the result budget is applied after ranking.
 
 The offline embedding uses 384 dimensions, a small explicit concept vocabulary and hashed lexical features. It needs no model process. It has collisions and limited semantic coverage. It is suitable for testing this workflow and should be replaced by a measured model for broader workloads.
 
@@ -59,7 +59,7 @@ erDiagram
  repositories ||--o{ sync_jobs : checks
 ```
 
-B-tree indexes support repository and status filters and error recurrence. A generated full-text index supports lexical search. pgvector stores vectors with an HNSW index. The current exact scoped ranking computes similarities over scoped rows, so the benchmark does not demonstrate approximate-index speedups.
+B-tree indexes support repository and status filters and error recurrence. A generated full-text index supports lexical search. pgvector stores vectors with an HNSW index. The nearest-neighbor query orders directly by the cosine distance operator and limits the result to 300 rows. PostgreSQL can select the semantic HNSW index for that query.
 
 ## References and integration decisions
 
@@ -80,3 +80,31 @@ Evidence recognizes explicit subject.property assignments and detects different 
 Git sync can compare exact file-bound quotes after changes. Supported claims remain active with their verification timestamp cleared. Unsupported claims remain stale. Clean commit checks store immutable source manifests and memory snapshots. Historical retrieval ranks snapshot content with its offline concept index. Privacy deletion also removes historical copies. Source trees are reconstructed from existing local Git objects for manifest generation, and sensitive paths stay excluded.
 
 The dashboard renders native sortable tables and an accessible SVG relationship view backed by authenticated API data. Its edit flow records a verified revision only after explicit user submission.
+
+## Embedded storage and Run 2 entry points
+
+Node 24 opens one mode-0600 SQLite database per repository under the private project directory. Each operation joins the supplied project ID, repository ID and bearer-token digest before reading project data. The CLI projects and redacts before enqueue. The engine validates scope, paths, exclusion rules, hashes and quotes and redacts again before committing. The queue is common to both engines. Local delivery computes symbol hashes outside the hook.
+
+| Module | Exports and responsibilities |
+|---|---|
+| `cli/core.ts` | `config(root)`, `api(config,path,body?,method?)`, `enqueue` and `flush` select storage and transport |
+| `cli/engine/store.ts` | `initialize(config,name)`, `embeddedApi(config,path,body,method)`, `exportEvents(config)` and `migrateToServer(config,target)` |
+| `cli/engine/signals.ts` | `extractSignals(root,event)`, `classify`, `fingerprint`, `symbols(path,source)` and `durableFields(category,payload)` |
+| `cli/engine/vectors.ts` | `embed(text)` returns a normalized 384-element Float32Array or undefined for lexical fallback |
+| `cli/git.ts` | `syncGit(root,config,revision?,includeEvidence?)` records checked file and symbol hashes, and `watchGit` polls for changes |
+
+SQLite FTS5 indexes memory text with insert, update and delete triggers. BM25 and local cosine ranks combine by reciprocal rank. The embedded vector path compares stored vectors in-process. Model files live under the user's `~/.mnemosyne/models` directory. The fixed MiniLM artifact downloads independently of inference inputs. The model runs on CPU. Hosted extraction remains independently opt-in.
+
+| Tables | Stored state |
+|---|---|
+| projects, repositories, sessions, events | Local token digest and privacy settings, repository ownership, session identity, sanitized idempotent event envelopes |
+| memories, memory_fts, memory_embeddings | Typed evidence, structured durability fields, branch, revision, validity, lexical index and per-memory vector |
+| memory_sources, memory_versions, memory_feedback | Source path, original SHA-256, exact quote, symbol hash, prior state and votes |
+| error_fingerprints, memory_relationships | Normalized recurrence and directed FIX-to-ERROR edges |
+| git_snapshots, git_observations | Immutable clean manifests and memory snapshots, latest checked working-tree manifest per branch |
+| active_claims, handoff_messages | Expiring sibling path claims and branch-scoped advisory messages |
+| retrieval_history, recovery_usage | Retrieval durations, returned counts and disclosure accounting |
+
+The executable SQLite DDL is in `cli/engine/schema.sql`. PostgreSQL migrations V6–V9 introduce recovery, migration receipts, structured durability and the last checked Git manifest. Migration reserves the local writer, uploads sanitized events in order, imports scoped state and replaces the private config after successful completion. A retry uses the same destination and identifiers. Pending hook events stay in the queue. The private pre-migration database remains on disk.
+
+Recovery prioritizes invariants directly from repository state, independently of general search rank or age. Explicit privacy retention and purge still apply. Both engines count the complete rendered brief with cl100k_base BPE. This budget covers injected context, excluding transport JSON and a model's conversation wrapper.

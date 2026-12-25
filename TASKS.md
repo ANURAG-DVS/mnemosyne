@@ -74,3 +74,21 @@ Updated on 18 December 2026. Each completed phase below has executable checks. P
 - Representative deployment incident exercises beyond the isolated restore drill.
 
 The local implementation has passed the phase checks described above. These remaining gates prevent a production-readiness claim.
+
+## Run 1 handoff — 25 December 2026
+
+| Verification | Result on this checkout |
+|---|---|
+| `npm run build` | TypeScript check and production dashboard build passed on Node 24. |
+| `npm test` | 37 passed, one opt-in Ollama integration test skipped. The built React bundle ran in a DOM against the authenticated Spring API. |
+| `mvn verify` | 10 passed on Java 21, including Flyway V1–V9 against real PostgreSQL/pgvector Testcontainers. |
+| `python -m unittest ai.test_app` | Four bridge tests passed in the project virtual environment. |
+| Embedded startup | With dependencies installed, a one-commit synthetic repository initialized in 0.454 seconds. Initialization plus first lexical search took 0.568 seconds with embeddings disabled. |
+| Local model | Quantized MiniLM returned 384 dimensions for synthetic input on CPU. |
+| PostgreSQL plan | With 5,000 synthetic rows, EXPLAIN selected `Index Scan using semantic on memory_embeddings` for the scoped cosine-distance candidate query. The fixture transaction was rolled back. |
+
+The recovery tests reopen the project across CLI processes, check all four BPE limits, and reject wrong project credentials. They cover a retry after simulated migration failure, a real SQLite-to-Spring migration, isolated sibling claims, repeated errors, error-to-fix links, and changed versus unchanged symbol bodies. The DOM smoke test loads all three new dashboard views and invokes the pin control. It does not exercise browser layout.
+
+Run 2 can call `api` from `cli/core.ts` for either backend. The exported engine entry points and table inventory are in ARCHITECTURE.md. The recovery envelope, mutation routes and advisory schemas are in API.md, openapi.json and schemas/durability.json. The CLI capture worker bounds local hook capture at 150 ms and leaves indexing to delivery workers.
+
+The deterministic signal fixture passed 12 labeled examples. Representative engineering-memory recall, compaction survival rates across real agents and end-to-end task accuracy remain open. No new LLM accuracy measurement was made. The previous provider-contract fixture and the historical real-model evaluation are separately identified in EXTRACTION_EVALUATION.json. Cold dependency-install time, bootstrap time on large repositories, multi-tenant HNSW recall and large migration throughput remain unmeasured.

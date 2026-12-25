@@ -1,0 +1,6 @@
+{
+  "invariant": "\\b(?:never|do not touch|always use)\\b",
+  "error": "traceback|exception\\b|error(?:\\[E\\d+\\]| TS\\d+)?:|BUILD FAILURE|^FAIL\\s|\\berror TS\\d+|^panic:|^\\[ERROR\\]|\\bfailed\\b",
+  "passed": "BUILD SUCCESS|test result: ok|Tests?:[^\\n]*passed|\\b\\d+ passed\\b|^ok\\s+\\S+|^PASS\\s",
+  "volatile": "\\d{4}-\\d\\d-\\d\\d[t ][\\d:.+\\-]+z?|[a-f0-9-]{12,}|0x[\\da-f]+|\\d+"
+}

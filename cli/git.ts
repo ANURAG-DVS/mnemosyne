@@ -19,7 +19,8 @@ export async function syncGit(
     excerpts: Record<string, string> = {};
   const paths = revision
     ? git(root, "ls-tree", "-rz", "--name-only", commit)
-    : git(root, "ls-files", "-z");
+    : git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard");
+  const blocks: Record<string, string[]> = {};
   for (const path of paths.split("\0").filter(Boolean)) {
     if (!(await allowed(root, path))) continue;
     try {
@@ -30,6 +31,12 @@ export async function syncGit(
           })
         : await readFile(resolve(root, path));
       files[path] = hash(content);
+      if (content.length <= 2_000_000 && !content.includes(0)) {
+        const { symbols } = await import("./engine/signals.ts");
+        const { redact } = await import("./core.ts");
+        const matches = symbols(path, redact(content.toString()));
+        if (matches.length) blocks[path] = matches.map((b) => b.hash);
+      }
       if (includeEvidence && content.length <= 16000 && !content.includes(0)) {
         const { redact } = await import("./core.ts");
         excerpts[path] = redact(content.toString());
@@ -43,7 +50,8 @@ export async function syncGit(
     commit,
     files,
     excerpts,
-    dirty: !revision && git(root, "diff", "--binary", "HEAD") !== "",
+    symbols: blocks,
+    dirty: !revision && git(root, "status", "--porcelain") !== "",
   });
 }
 export async function watchGit(
@@ -51,6 +59,7 @@ export async function watchGit(
   c: Config,
   interval = 5000,
   signal?: AbortSignal,
+  report?: () => Promise<void>,
 ) {
   let previous = "";
   while (!signal?.aborted) {
@@ -67,6 +76,7 @@ export async function watchGit(
         await syncGit(root, c);
         previous = signature;
       }
+      await report?.();
     } catch {
       /* Service outages never terminate watching or agent execution. */
     }

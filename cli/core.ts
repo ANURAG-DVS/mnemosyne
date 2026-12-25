@@ -42,6 +42,8 @@ export function redact(s: string) {
     );
 }
 export type Config = {
+  root?: string;
+  mode?: "embedded" | "server";
   project: string;
   repo: string;
   key: string;
@@ -51,9 +53,10 @@ export type Config = {
   failedRetentionDays?: number;
 };
 export async function config(root: string): Promise<Config> {
-  return JSON.parse(
+  const c = JSON.parse(
     await readFile(resolve(root, ".mnemosyne/config.json"), "utf8"),
   );
+  return { ...c, root };
 }
 export async function api(
   c: Config,
@@ -61,8 +64,16 @@ export async function api(
   body?: unknown,
   method = body ? "POST" : "GET",
 ) {
+  if (c.mode === "embedded")
+    return (await import("./engine/store.ts")).embeddedApi(
+      c,
+      path,
+      body,
+      method,
+    );
   const r = await fetch(c.url + "/api/v1/" + path, {
     method,
+    redirect: "error",
     headers: {
       Authorization: "Bearer " + c.key,
       "Content-Type": "application/json",
@@ -86,7 +97,8 @@ export function git(root: string, ...args: string[]) {
 }
 export async function allowed(root: string, path: string) {
   const rel = relative(root, resolve(root, path)).replaceAll("\\", "/");
-  if (!rel || rel.startsWith("../") || isAbsolute(rel)) return false;
+  if (!rel || rel === ".." || rel.startsWith("../") || isAbsolute(rel))
+    return false;
   const rules = ignore().add([
     ".git/",
     ".mnemosyne/",
@@ -103,6 +115,15 @@ export async function allowed(root: string, path: string) {
   try {
     rules.add(await readFile(resolve(root, ".mnemosyneignore"), "utf8"));
   } catch {}
+  let parent = root;
+  for (const part of rel.split("/")) {
+    parent = resolve(parent, part);
+    try {
+      if ((await lstat(parent)).isSymbolicLink()) return false;
+    } catch (e: any) {
+      if (e.code !== "ENOENT") return false;
+    }
+  }
   if (rules.ignores(rel)) return false;
   try {
     if ((await lstat(resolve(root, rel))).isSymbolicLink()) return false;
@@ -222,7 +243,7 @@ async function lock<T>(
     await rm(path, { recursive: true, force: true });
   }
 }
-export async function enqueue(root: string, event: unknown) {
+export async function enqueue(root: string, event: unknown, wait = 2500) {
   const dir = resolve(root, ".mnemosyne/queue");
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const scrub = (v: any): any =>
@@ -248,14 +269,19 @@ export async function enqueue(root: string, event: unknown) {
             : v;
   const data = JSON.stringify(scrub(event));
   if (Buffer.byteLength(data) > 64000) throw Error("Event too large");
-  await lock(dir, "append", async () => {
-    if (
-      (await readdir(dir)).filter((f) => /\.json(?:\.failed)?$/.test(f))
-        .length >= 1000
-    )
-      throw Error("Queue full");
-    await durableWrite(resolve(dir, randomUUID() + ".json"), data);
-  });
+  await lock(
+    dir,
+    "append",
+    async () => {
+      if (
+        (await readdir(dir)).filter((f) => /\.json(?:\.failed)?$/.test(f))
+          .length >= 1000
+      )
+        throw Error("Queue full");
+      await durableWrite(resolve(dir, randomUUID() + ".json"), data);
+    },
+    wait,
+  );
 }
 async function cleanupQueue(root: string, c: Config, now = Date.now()) {
   const dir = resolve(root, ".mnemosyne/queue");
@@ -330,7 +356,8 @@ export async function flush(
             continue;
           }
           try {
-            await api(c, "events", event);
+            const { extractSignals } = await import("./engine/signals.ts");
+            await api(c, "events", await extractSignals(root, event));
             await unlink(p);
             await unlink(p + ".attempt").catch(() => {});
             sent++;

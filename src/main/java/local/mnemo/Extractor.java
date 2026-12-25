@@ -41,7 +41,7 @@ class Extractor implements MemoryProvider {
    +"Example output: {\"claims\":[{\"summary\":\"Keep the application in a modular monolith.\",\"detail\":\"Keep the application in a modular monolith.\",\"category\":\"DECISION\",\"confidence\":0.7,\"quote\":\"DECISION: Keep the application in a modular monolith.\"}]}";
   var body=Map.of("model",model,"temperature",0,"messages",List.of(
   Map.of("role","system","content",prompt),
-  Map.of("role","user","content","Evidence:\n"+clean(evidence))),"response_format",Map.of("type","json_object"));
+  Map.of("role","user","content","Evidence:\n"+clean(evidence))),"response_format",Map.of("type","json_schema","json_schema",Map.of("name","engineering_claims","strict",true,"schema",json.readTree(Extractor.class.getResource("/schemas/claim.schema.json")))));
   var request=HttpRequest.newBuilder(uri).timeout(java.time.Duration.ofSeconds(120)).header("Content-Type","application/json").header("Authorization","Bearer "+key).POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
   var result=HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NEVER).build().send(request,HttpResponse.BodyHandlers.ofInputStream());
   String responseBody=Remote.body(result);
@@ -57,63 +57,19 @@ class Extractor implements MemoryProvider {
   return new Reply(reply.path("choices").path(0).path("message").path("content").asText(),input,output,cost,status);
  }
  List<Claim> validate(String content,String evidence) throws Exception{
-  String text=content==null?"":content.strip();
-  if(text.startsWith("```")){text=text.replaceFirst("^```(?:json)?\\s*","").replaceFirst("\\s*```$","").strip();}
-  JsonNode envelope=json.readTree(text);
-  if(envelope.isArray())envelope=json.createObjectNode().set("claims",envelope);
-  JsonNode claims=envelope.path("claims");
-  if(!claims.isArray()&&envelope.has("memories")&&envelope.path("memories").isArray())claims=envelope.path("memories");
-  Api.check(claims.isArray()&&claims.size()<=12);
+  JsonNode envelope=json.readTree(content);
+  Api.check(envelope.isObject()&&envelope.size()==1);
+  var claims=envelope.path("claims");Api.check(claims.isArray()&&claims.size()<=12);
   var out=new ArrayList<Claim>();
   for(var n:claims){
-   if(!n.isObject())continue;
-   String summary=clean(text(n,"summary","title","name"));
-   String detail=clean(text(n,"detail","details","description","summary","title"));
-   String quote=n.path("quote").isTextual()?n.path("quote").asText():"";
-   if(quote.isBlank())quote=n.path("evidence").isTextual()?n.path("evidence").asText():"";
-   double confidence=num(n.path("confidence"),.7);
-   String cat=text(n,"category","type","kind").strip().toUpperCase(Locale.ROOT).replace(' ','_').replace('-','_');
-   if(summary.isBlank())summary=detail;
-   if(detail.isBlank())detail=summary;
-   if(quote.isBlank()||!evidence.contains(quote))quote=findQuote(evidence,summary,detail);
-   if(summary.isBlank()||detail.isBlank()||quote.isBlank()||!evidence.contains(quote))continue;
-   if(summary.length()>180)summary=summary.substring(0,180).strip();
-   if(detail.length()>16000)detail=detail.substring(0,16000);
-   Category category=category(cat,summary+" "+detail+" "+quote);
-   // If evidence itself carries an explicit category label, trust the evidence label.
-   if(evidence!=null){
-     var m=java.util.regex.Pattern.compile("^([A-Z_]+)\\s*:").matcher(evidence.strip());
-     if(m.find()){ try{ category=Category.valueOf(m.group(1)); }catch(Exception ignored){} }
-   }
-   out.add(new Claim(summary,detail,category,Math.min(Math.max(confidence,0),.8),quote));
+   Api.check(n.isObject()&&n.size()==5);
+   for(String key:List.of("summary","detail","quote","category"))Api.check(n.path(key).isTextual()&&!n.path(key).textValue().isBlank());
+   String summary=clean(n.get("summary").textValue()),detail=clean(n.get("detail").textValue()),quote=n.get("quote").textValue();
+   Api.check(summary.length()<=180&&detail.length()<=16000&&evidence.contains(quote));
+   var confidence=n.path("confidence");Api.check(confidence.isNumber()&&confidence.asDouble()>=0&&confidence.asDouble()<=1);
+   out.add(new Claim(summary,detail,Category.valueOf(n.get("category").textValue()),Math.min(confidence.asDouble(),.8),quote));
   }
   return out;
- }
- private static String text(JsonNode n,String... keys){
-  for(String k:keys){var v=n.path(k);if(v.isTextual())return v.asText();}
-  return "";
- }
- private static double num(JsonNode n,double d){
-  if(n.isNumber())return n.asDouble();
-  if(n.isTextual())try{return Double.parseDouble(n.asText().strip());}catch(Exception ignored){}
-  return d;
- }
- private static String findQuote(String evidence,String summary,String detail){
-  if(evidence.contains(summary)&&!summary.isBlank())return summary;
-  if(evidence.contains(detail)&&!detail.isBlank())return detail;
-  String s=summary.toLowerCase(Locale.ROOT).strip();
-  for(String line:evidence.split("\\R")){
-   String t=line.strip();if(t.isEmpty())continue;
-   if(s!=null&&!s.isBlank()&&t.toLowerCase(Locale.ROOT).contains(s))return t;
-  }
-  String trimmed=evidence.strip();
-  return trimmed.length()<=2000?trimmed:"";
- }
- private static Category category(String raw,String text){
-  try{if(!raw.isBlank())return Category.valueOf(raw);}catch(Exception ignored){}
-  var m=java.util.regex.Pattern.compile("^([A-Z_]+)\s*:").matcher(text==null?"":text.strip());
-  if(m.find()){try{return Category.valueOf(m.group(1));}catch(Exception ignored){}}
-  return Knowledge.classify(text);
  }
  List<Claim> fallback(String evidence){
   String e=evidence==null?"":evidence.strip();

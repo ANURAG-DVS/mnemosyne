@@ -1,0 +1,26 @@
+{
+  "INVARIANT": { "rule": "string" },
+  "SETTLED_DECISION": {
+    "decision": "string",
+    "rationale": "string",
+    "rejectedAlternatives": "array"
+  },
+  "DEAD_END": {
+    "attempt": "string",
+    "errorSignature": "string",
+    "rootCause": "nullable"
+  },
+  "REJECTED_APPROACH": {
+    "attempt": "string",
+    "errorSignature": "string",
+    "rootCause": "nullable"
+  },
+  "ACTIVE_HANDOFF": {
+    "goal": "string",
+    "completedSteps": "array",
+    "modifiedFiles": "array",
+    "openBlockers": "array",
+    "exactNextStep": "string",
+    "settledDoubts": "array"
+  }
+}
