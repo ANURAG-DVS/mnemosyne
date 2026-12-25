@@ -1,0 +1,61 @@
+[
+  {
+    "kind": "aws",
+    "secret": "AKIAIOSFODNN7EXAMPLE",
+    "input": "AKIAIOSFODNN7EXAMPLE"
+  },
+  {
+    "kind": "gcp",
+    "secret": "AIzaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "input": "AIzaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+    "kind": "github",
+    "secret": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "input": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "kind": "openai",
+    "secret": "sk-proj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "input": "sk-proj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "kind": "anthropic",
+    "secret": "sk-ant-api03-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "input": "sk-ant-api03-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  {
+    "kind": "stripe",
+    "parts": ["sk_live_", "cccccccccccccccccccccccc"]
+  },
+  {
+    "kind": "private",
+    "secret": "-----BEGIN PRIVATE KEY-----\nsynthetic\n-----END PRIVATE KEY-----",
+    "input": "-----BEGIN PRIVATE KEY-----\nsynthetic\n-----END PRIVATE KEY-----"
+  },
+  {
+    "kind": "database",
+    "secret": "postgresql://user:syntheticpass@localhost/db",
+    "input": "postgresql://user:syntheticpass@localhost/db"
+  },
+  {
+    "kind": "jwt",
+    "secret": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl",
+    "input": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"
+  },
+  {
+    "kind": "email",
+    "secret": "fixture@example.test",
+    "input": "fixture@example.test"
+  },
+  {
+    "kind": "phone",
+    "secret": "+1 202 555 0142",
+    "input": "+1 202 555 0142"
+  },
+  {
+    "kind": "env",
+    "secret": "TOKEN=synthetic-value",
+    "input": "cat .env && export TOKEN=synthetic-value"
+  }
+]

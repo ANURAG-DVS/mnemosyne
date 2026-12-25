@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --experimental-strip-types
+#!/usr/bin/env node
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, writeFile, readFile, readdir, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -32,6 +32,12 @@ async function input() {
   return JSON.parse(s);
 }
 async function main() {
+  if (!cmd || cmd === "--help" || cmd === "-h") {
+    console.log(
+      "Commands: init install status search remember forget sync snapshot watch recovery-brief sync-docs dashboard migrate doctor ingest flush retry queue-clean rotate-token mcp",
+    );
+    return;
+  }
   if (cmd === "init") {
     const linked = git(root, "rev-parse", "--absolute-git-dir").includes(
       "/.git/worktrees/",
@@ -213,7 +219,12 @@ async function main() {
       e = await new Promise((resolve) => {
         const start = performance.now();
         const worker = new Worker(
-          new URL("./capture-worker.ts", import.meta.url),
+          new URL(
+            import.meta.url.endsWith(".ts")
+              ? "./capture-worker.ts"
+              : "./capture-worker.js",
+            import.meta.url,
+          ),
           { workerData: { root, config: c, agent, raw } },
         );
         const timer = setTimeout(

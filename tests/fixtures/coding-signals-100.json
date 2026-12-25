@@ -1,0 +1,882 @@
+[
+  {
+    "language": "typescript",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "tsc src/router.ts\nerror TS2322: Type 'string' is not assignable to type 'number'.",
+    "file": "src/router.ts",
+    "scenario": 0
+  },
+  {
+    "language": "typescript",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/router.ts",
+    "file": "src/router.ts",
+    "scenario": 0,
+    "diff": "--- a/src/router.ts\n+++ b/src/router.ts\n@@ -1,1 +1,1 @@\n-const retries: number = input;\n+const retries: number = Number(input);\n",
+    "passed": "tsc: 4 passed",
+    "before": "const retries: number = input;\n",
+    "after": "const retries: number = Number(input);\n"
+  },
+  {
+    "language": "typescript",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/router.ts with the same input reproduced tsc failure.",
+    "file": "src/router.ts",
+    "scenario": 0
+  },
+  {
+    "language": "typescript",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/router.ts.",
+    "file": "src/router.ts",
+    "scenario": 0
+  },
+  {
+    "language": "typescript",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO tsc worker 0 heartbeat received; elapsed 12ms",
+    "file": "src/router.ts",
+    "scenario": 0
+  },
+  {
+    "language": "typescript",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "tsc src/router.ts\nerror TS2322: Type 'string' is not assignable to type 'number'.",
+    "file": "src/router.ts",
+    "scenario": 1
+  },
+  {
+    "language": "typescript",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/router.ts",
+    "file": "src/router.ts",
+    "scenario": 1,
+    "diff": "--- a/src/router.ts\n+++ b/src/router.ts\n@@ -1,1 +1,1 @@\n-const retries: number = input;\n+const retries: number = Number(input);\n",
+    "passed": "tsc: 4 passed",
+    "before": "const retries: number = input;\n",
+    "after": "const retries: number = Number(input);\n"
+  },
+  {
+    "language": "typescript",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/router.ts with the same input reproduced tsc failure.",
+    "file": "src/router.ts",
+    "scenario": 1
+  },
+  {
+    "language": "typescript",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/router.ts.",
+    "file": "src/router.ts",
+    "scenario": 1
+  },
+  {
+    "language": "typescript",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO tsc worker 1 heartbeat received; elapsed 12ms",
+    "file": "src/router.ts",
+    "scenario": 1
+  },
+  {
+    "language": "typescript",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "tsc src/router.ts\nerror TS2322: Type 'string' is not assignable to type 'number'.",
+    "file": "src/router.ts",
+    "scenario": 2
+  },
+  {
+    "language": "typescript",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/router.ts",
+    "file": "src/router.ts",
+    "scenario": 2,
+    "diff": "--- a/src/router.ts\n+++ b/src/router.ts\n@@ -1,1 +1,1 @@\n-const retries: number = input;\n+const retries: number = Number(input);\n",
+    "passed": "tsc: 4 passed",
+    "before": "const retries: number = input;\n",
+    "after": "const retries: number = Number(input);\n"
+  },
+  {
+    "language": "typescript",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/router.ts with the same input reproduced tsc failure.",
+    "file": "src/router.ts",
+    "scenario": 2
+  },
+  {
+    "language": "typescript",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/router.ts.",
+    "file": "src/router.ts",
+    "scenario": 2
+  },
+  {
+    "language": "typescript",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO tsc worker 2 heartbeat received; elapsed 12ms",
+    "file": "src/router.ts",
+    "scenario": 2
+  },
+  {
+    "language": "typescript",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "tsc src/router.ts\nerror TS2322: Type 'string' is not assignable to type 'number'.",
+    "file": "src/router.ts",
+    "scenario": 3
+  },
+  {
+    "language": "typescript",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/router.ts",
+    "file": "src/router.ts",
+    "scenario": 3,
+    "diff": "--- a/src/router.ts\n+++ b/src/router.ts\n@@ -1,1 +1,1 @@\n-const retries: number = input;\n+const retries: number = Number(input);\n",
+    "passed": "tsc: 4 passed",
+    "before": "const retries: number = input;\n",
+    "after": "const retries: number = Number(input);\n"
+  },
+  {
+    "language": "typescript",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/router.ts with the same input reproduced tsc failure.",
+    "file": "src/router.ts",
+    "scenario": 3
+  },
+  {
+    "language": "typescript",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/router.ts.",
+    "file": "src/router.ts",
+    "scenario": 3
+  },
+  {
+    "language": "typescript",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO tsc worker 3 heartbeat received; elapsed 12ms",
+    "file": "src/router.ts",
+    "scenario": 3
+  },
+  {
+    "language": "java",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "maven src/Retry.java\n[ERROR] COMPILATION ERROR\n[ERROR] incompatible types: String cannot be converted to int",
+    "file": "src/Retry.java",
+    "scenario": 0
+  },
+  {
+    "language": "java",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/Retry.java",
+    "file": "src/Retry.java",
+    "scenario": 0,
+    "diff": "--- a/src/Retry.java\n+++ b/src/Retry.java\n@@ -1,1 +1,1 @@\n-int retries = input;\n+int retries = Integer.parseInt(input);\n",
+    "passed": "maven: 4 passed",
+    "before": "int retries = input;\n",
+    "after": "int retries = Integer.parseInt(input);\n"
+  },
+  {
+    "language": "java",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/Retry.java with the same input reproduced maven failure.",
+    "file": "src/Retry.java",
+    "scenario": 0
+  },
+  {
+    "language": "java",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/Retry.java.",
+    "file": "src/Retry.java",
+    "scenario": 0
+  },
+  {
+    "language": "java",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO maven worker 0 heartbeat received; elapsed 12ms",
+    "file": "src/Retry.java",
+    "scenario": 0
+  },
+  {
+    "language": "java",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "maven src/Cache.java\n[ERROR] COMPILATION ERROR\n[ERROR] incompatible types: String cannot be converted to int",
+    "file": "src/Cache.java",
+    "scenario": 1
+  },
+  {
+    "language": "java",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/Cache.java",
+    "file": "src/Cache.java",
+    "scenario": 1,
+    "diff": "--- a/src/Cache.java\n+++ b/src/Cache.java\n@@ -1,1 +1,1 @@\n-int retries = input;\n+int retries = Integer.parseInt(input);\n",
+    "passed": "maven: 4 passed",
+    "before": "int retries = input;\n",
+    "after": "int retries = Integer.parseInt(input);\n"
+  },
+  {
+    "language": "java",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/Cache.java with the same input reproduced maven failure.",
+    "file": "src/Cache.java",
+    "scenario": 1
+  },
+  {
+    "language": "java",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/Cache.java.",
+    "file": "src/Cache.java",
+    "scenario": 1
+  },
+  {
+    "language": "java",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO maven worker 1 heartbeat received; elapsed 12ms",
+    "file": "src/Cache.java",
+    "scenario": 1
+  },
+  {
+    "language": "java",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "maven src/Queue.java\n[ERROR] COMPILATION ERROR\n[ERROR] incompatible types: String cannot be converted to int",
+    "file": "src/Queue.java",
+    "scenario": 2
+  },
+  {
+    "language": "java",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/Queue.java",
+    "file": "src/Queue.java",
+    "scenario": 2,
+    "diff": "--- a/src/Queue.java\n+++ b/src/Queue.java\n@@ -1,1 +1,1 @@\n-int retries = input;\n+int retries = Integer.parseInt(input);\n",
+    "passed": "maven: 4 passed",
+    "before": "int retries = input;\n",
+    "after": "int retries = Integer.parseInt(input);\n"
+  },
+  {
+    "language": "java",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/Queue.java with the same input reproduced maven failure.",
+    "file": "src/Queue.java",
+    "scenario": 2
+  },
+  {
+    "language": "java",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/Queue.java.",
+    "file": "src/Queue.java",
+    "scenario": 2
+  },
+  {
+    "language": "java",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO maven worker 2 heartbeat received; elapsed 12ms",
+    "file": "src/Queue.java",
+    "scenario": 2
+  },
+  {
+    "language": "java",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "maven src/Worker.java\n[ERROR] COMPILATION ERROR\n[ERROR] incompatible types: String cannot be converted to int",
+    "file": "src/Worker.java",
+    "scenario": 3
+  },
+  {
+    "language": "java",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/Worker.java",
+    "file": "src/Worker.java",
+    "scenario": 3,
+    "diff": "--- a/src/Worker.java\n+++ b/src/Worker.java\n@@ -1,1 +1,1 @@\n-int retries = input;\n+int retries = Integer.parseInt(input);\n",
+    "passed": "maven: 4 passed",
+    "before": "int retries = input;\n",
+    "after": "int retries = Integer.parseInt(input);\n"
+  },
+  {
+    "language": "java",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/Worker.java with the same input reproduced maven failure.",
+    "file": "src/Worker.java",
+    "scenario": 3
+  },
+  {
+    "language": "java",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/Worker.java.",
+    "file": "src/Worker.java",
+    "scenario": 3
+  },
+  {
+    "language": "java",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO maven worker 3 heartbeat received; elapsed 12ms",
+    "file": "src/Worker.java",
+    "scenario": 3
+  },
+  {
+    "language": "python",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "pytest src/retry.py\nTraceback (most recent call last):\n  File \"src/retry.py\", line 12, in retry\nTypeError: unsupported operand type(s) for +: 'int' and 'str'",
+    "file": "src/retry.py",
+    "scenario": 0
+  },
+  {
+    "language": "python",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/retry.py",
+    "file": "src/retry.py",
+    "scenario": 0,
+    "diff": "--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1,1 +1,1 @@\n-retries = input + 1\n+retries = int(input) + 1\n",
+    "passed": "pytest: 4 passed",
+    "before": "retries = input + 1\n",
+    "after": "retries = int(input) + 1\n"
+  },
+  {
+    "language": "python",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/retry.py with the same input reproduced pytest failure.",
+    "file": "src/retry.py",
+    "scenario": 0
+  },
+  {
+    "language": "python",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/retry.py.",
+    "file": "src/retry.py",
+    "scenario": 0
+  },
+  {
+    "language": "python",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO pytest worker 0 heartbeat received; elapsed 12ms",
+    "file": "src/retry.py",
+    "scenario": 0
+  },
+  {
+    "language": "python",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "pytest src/cache.py\nTraceback (most recent call last):\n  File \"src/retry.py\", line 12, in retry\nTypeError: unsupported operand type(s) for +: 'int' and 'str'",
+    "file": "src/cache.py",
+    "scenario": 1
+  },
+  {
+    "language": "python",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/cache.py",
+    "file": "src/cache.py",
+    "scenario": 1,
+    "diff": "--- a/src/cache.py\n+++ b/src/cache.py\n@@ -1,1 +1,1 @@\n-retries = input + 1\n+retries = int(input) + 1\n",
+    "passed": "pytest: 4 passed",
+    "before": "retries = input + 1\n",
+    "after": "retries = int(input) + 1\n"
+  },
+  {
+    "language": "python",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/cache.py with the same input reproduced pytest failure.",
+    "file": "src/cache.py",
+    "scenario": 1
+  },
+  {
+    "language": "python",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/cache.py.",
+    "file": "src/cache.py",
+    "scenario": 1
+  },
+  {
+    "language": "python",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO pytest worker 1 heartbeat received; elapsed 12ms",
+    "file": "src/cache.py",
+    "scenario": 1
+  },
+  {
+    "language": "python",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "pytest src/queue.py\nTraceback (most recent call last):\n  File \"src/retry.py\", line 12, in retry\nTypeError: unsupported operand type(s) for +: 'int' and 'str'",
+    "file": "src/queue.py",
+    "scenario": 2
+  },
+  {
+    "language": "python",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/queue.py",
+    "file": "src/queue.py",
+    "scenario": 2,
+    "diff": "--- a/src/queue.py\n+++ b/src/queue.py\n@@ -1,1 +1,1 @@\n-retries = input + 1\n+retries = int(input) + 1\n",
+    "passed": "pytest: 4 passed",
+    "before": "retries = input + 1\n",
+    "after": "retries = int(input) + 1\n"
+  },
+  {
+    "language": "python",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/queue.py with the same input reproduced pytest failure.",
+    "file": "src/queue.py",
+    "scenario": 2
+  },
+  {
+    "language": "python",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/queue.py.",
+    "file": "src/queue.py",
+    "scenario": 2
+  },
+  {
+    "language": "python",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO pytest worker 2 heartbeat received; elapsed 12ms",
+    "file": "src/queue.py",
+    "scenario": 2
+  },
+  {
+    "language": "python",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "pytest src/worker.py\nTraceback (most recent call last):\n  File \"src/retry.py\", line 12, in retry\nTypeError: unsupported operand type(s) for +: 'int' and 'str'",
+    "file": "src/worker.py",
+    "scenario": 3
+  },
+  {
+    "language": "python",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/worker.py",
+    "file": "src/worker.py",
+    "scenario": 3,
+    "diff": "--- a/src/worker.py\n+++ b/src/worker.py\n@@ -1,1 +1,1 @@\n-retries = input + 1\n+retries = int(input) + 1\n",
+    "passed": "pytest: 4 passed",
+    "before": "retries = input + 1\n",
+    "after": "retries = int(input) + 1\n"
+  },
+  {
+    "language": "python",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/worker.py with the same input reproduced pytest failure.",
+    "file": "src/worker.py",
+    "scenario": 3
+  },
+  {
+    "language": "python",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/worker.py.",
+    "file": "src/worker.py",
+    "scenario": 3
+  },
+  {
+    "language": "python",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO pytest worker 3 heartbeat received; elapsed 12ms",
+    "file": "src/worker.py",
+    "scenario": 3
+  },
+  {
+    "language": "go",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "go test src/retry.go\n--- FAIL: TestRetry (0.00s)\npanic: runtime error: index out of range [0] with length 0",
+    "file": "src/retry.go",
+    "scenario": 0
+  },
+  {
+    "language": "go",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/retry.go",
+    "file": "src/retry.go",
+    "scenario": 0,
+    "diff": "--- a/src/retry.go\n+++ b/src/retry.go\n@@ -1,1 +1,2 @@\n-first := items[0]\n+if len(items) == 0 { return nil }\n+first := items[0]\n",
+    "passed": "go test: 4 passed",
+    "before": "first := items[0]\n",
+    "after": "if len(items) == 0 { return nil }\nfirst := items[0]\n"
+  },
+  {
+    "language": "go",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/retry.go with the same input reproduced go test failure.",
+    "file": "src/retry.go",
+    "scenario": 0
+  },
+  {
+    "language": "go",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/retry.go.",
+    "file": "src/retry.go",
+    "scenario": 0
+  },
+  {
+    "language": "go",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO go test worker 0 heartbeat received; elapsed 12ms",
+    "file": "src/retry.go",
+    "scenario": 0
+  },
+  {
+    "language": "go",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "go test src/cache.go\n--- FAIL: TestRetry (0.00s)\npanic: runtime error: index out of range [0] with length 0",
+    "file": "src/cache.go",
+    "scenario": 1
+  },
+  {
+    "language": "go",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/cache.go",
+    "file": "src/cache.go",
+    "scenario": 1,
+    "diff": "--- a/src/cache.go\n+++ b/src/cache.go\n@@ -1,1 +1,2 @@\n-first := items[0]\n+if len(items) == 0 { return nil }\n+first := items[0]\n",
+    "passed": "go test: 4 passed",
+    "before": "first := items[0]\n",
+    "after": "if len(items) == 0 { return nil }\nfirst := items[0]\n"
+  },
+  {
+    "language": "go",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/cache.go with the same input reproduced go test failure.",
+    "file": "src/cache.go",
+    "scenario": 1
+  },
+  {
+    "language": "go",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/cache.go.",
+    "file": "src/cache.go",
+    "scenario": 1
+  },
+  {
+    "language": "go",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO go test worker 1 heartbeat received; elapsed 12ms",
+    "file": "src/cache.go",
+    "scenario": 1
+  },
+  {
+    "language": "go",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "go test src/queue.go\n--- FAIL: TestRetry (0.00s)\npanic: runtime error: index out of range [0] with length 0",
+    "file": "src/queue.go",
+    "scenario": 2
+  },
+  {
+    "language": "go",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/queue.go",
+    "file": "src/queue.go",
+    "scenario": 2,
+    "diff": "--- a/src/queue.go\n+++ b/src/queue.go\n@@ -1,1 +1,2 @@\n-first := items[0]\n+if len(items) == 0 { return nil }\n+first := items[0]\n",
+    "passed": "go test: 4 passed",
+    "before": "first := items[0]\n",
+    "after": "if len(items) == 0 { return nil }\nfirst := items[0]\n"
+  },
+  {
+    "language": "go",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/queue.go with the same input reproduced go test failure.",
+    "file": "src/queue.go",
+    "scenario": 2
+  },
+  {
+    "language": "go",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/queue.go.",
+    "file": "src/queue.go",
+    "scenario": 2
+  },
+  {
+    "language": "go",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO go test worker 2 heartbeat received; elapsed 12ms",
+    "file": "src/queue.go",
+    "scenario": 2
+  },
+  {
+    "language": "go",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "go test src/worker.go\n--- FAIL: TestRetry (0.00s)\npanic: runtime error: index out of range [0] with length 0",
+    "file": "src/worker.go",
+    "scenario": 3
+  },
+  {
+    "language": "go",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/worker.go",
+    "file": "src/worker.go",
+    "scenario": 3,
+    "diff": "--- a/src/worker.go\n+++ b/src/worker.go\n@@ -1,1 +1,2 @@\n-first := items[0]\n+if len(items) == 0 { return nil }\n+first := items[0]\n",
+    "passed": "go test: 4 passed",
+    "before": "first := items[0]\n",
+    "after": "if len(items) == 0 { return nil }\nfirst := items[0]\n"
+  },
+  {
+    "language": "go",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/worker.go with the same input reproduced go test failure.",
+    "file": "src/worker.go",
+    "scenario": 3
+  },
+  {
+    "language": "go",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/worker.go.",
+    "file": "src/worker.go",
+    "scenario": 3
+  },
+  {
+    "language": "go",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO go test worker 3 heartbeat received; elapsed 12ms",
+    "file": "src/worker.go",
+    "scenario": 3
+  },
+  {
+    "language": "rust",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "cargo src/retry.rs\nerror[E0382]: borrow of moved value: `items`\n  --> src/retry.rs:12:5",
+    "file": "src/retry.rs",
+    "scenario": 0
+  },
+  {
+    "language": "rust",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/retry.rs",
+    "file": "src/retry.rs",
+    "scenario": 0,
+    "diff": "--- a/src/retry.rs\n+++ b/src/retry.rs\n@@ -1,1 +1,1 @@\n-consume(items);\n+consume(items.clone());\n",
+    "passed": "cargo: 4 passed",
+    "before": "consume(items);\n",
+    "after": "consume(items.clone());\n"
+  },
+  {
+    "language": "rust",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/retry.rs with the same input reproduced cargo failure.",
+    "file": "src/retry.rs",
+    "scenario": 0
+  },
+  {
+    "language": "rust",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/retry.rs.",
+    "file": "src/retry.rs",
+    "scenario": 0
+  },
+  {
+    "language": "rust",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO cargo worker 0 heartbeat received; elapsed 12ms",
+    "file": "src/retry.rs",
+    "scenario": 0
+  },
+  {
+    "language": "rust",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "cargo src/cache.rs\nerror[E0382]: borrow of moved value: `items`\n  --> src/retry.rs:12:5",
+    "file": "src/cache.rs",
+    "scenario": 1
+  },
+  {
+    "language": "rust",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/cache.rs",
+    "file": "src/cache.rs",
+    "scenario": 1,
+    "diff": "--- a/src/cache.rs\n+++ b/src/cache.rs\n@@ -1,1 +1,1 @@\n-consume(items);\n+consume(items.clone());\n",
+    "passed": "cargo: 4 passed",
+    "before": "consume(items);\n",
+    "after": "consume(items.clone());\n"
+  },
+  {
+    "language": "rust",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/cache.rs with the same input reproduced cargo failure.",
+    "file": "src/cache.rs",
+    "scenario": 1
+  },
+  {
+    "language": "rust",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/cache.rs.",
+    "file": "src/cache.rs",
+    "scenario": 1
+  },
+  {
+    "language": "rust",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO cargo worker 1 heartbeat received; elapsed 12ms",
+    "file": "src/cache.rs",
+    "scenario": 1
+  },
+  {
+    "language": "rust",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "cargo src/queue.rs\nerror[E0382]: borrow of moved value: `items`\n  --> src/retry.rs:12:5",
+    "file": "src/queue.rs",
+    "scenario": 2
+  },
+  {
+    "language": "rust",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/queue.rs",
+    "file": "src/queue.rs",
+    "scenario": 2,
+    "diff": "--- a/src/queue.rs\n+++ b/src/queue.rs\n@@ -1,1 +1,1 @@\n-consume(items);\n+consume(items.clone());\n",
+    "passed": "cargo: 4 passed",
+    "before": "consume(items);\n",
+    "after": "consume(items.clone());\n"
+  },
+  {
+    "language": "rust",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/queue.rs with the same input reproduced cargo failure.",
+    "file": "src/queue.rs",
+    "scenario": 2
+  },
+  {
+    "language": "rust",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/queue.rs.",
+    "file": "src/queue.rs",
+    "scenario": 2
+  },
+  {
+    "language": "rust",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO cargo worker 2 heartbeat received; elapsed 12ms",
+    "file": "src/queue.rs",
+    "scenario": 2
+  },
+  {
+    "language": "rust",
+    "kind": "failure",
+    "category": "ERROR",
+    "text": "cargo src/worker.rs\nerror[E0382]: borrow of moved value: `items`\n  --> src/retry.rs:12:5",
+    "file": "src/worker.rs",
+    "scenario": 3
+  },
+  {
+    "language": "rust",
+    "kind": "fix",
+    "category": "FIX",
+    "text": "FIX: Correct input handling in src/worker.rs",
+    "file": "src/worker.rs",
+    "scenario": 3,
+    "diff": "--- a/src/worker.rs\n+++ b/src/worker.rs\n@@ -1,1 +1,1 @@\n-consume(items);\n+consume(items.clone());\n",
+    "passed": "cargo: 4 passed",
+    "before": "consume(items);\n",
+    "after": "consume(items.clone());\n"
+  },
+  {
+    "language": "rust",
+    "kind": "dead-end",
+    "category": "REJECTED_APPROACH",
+    "text": "REJECTED_APPROACH: Retrying src/worker.rs with the same input reproduced cargo failure.",
+    "file": "src/worker.rs",
+    "scenario": 3
+  },
+  {
+    "language": "rust",
+    "kind": "constraint",
+    "category": "INVARIANT",
+    "text": "INVARIANT: Always use validated input in src/worker.rs.",
+    "file": "src/worker.rs",
+    "scenario": 3
+  },
+  {
+    "language": "rust",
+    "kind": "noise",
+    "category": "FACT",
+    "text": "INFO cargo worker 3 heartbeat received; elapsed 12ms",
+    "file": "src/worker.rs",
+    "scenario": 3
+  }
+]

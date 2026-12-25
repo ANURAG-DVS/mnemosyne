@@ -1,0 +1,282 @@
+[
+  {
+    "name": "comment-0",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-1",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-2",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-3",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-4",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-5",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-6",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-7",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-8",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-9",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-10",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-11",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-12",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-13",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-14",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-15",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-16",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-17",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-18",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-19",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-20",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-21",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-22",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-23",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-24",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-25",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-26",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-27",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-28",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-29",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-30",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-31",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-32",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-33",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-34",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-35",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-36",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-37",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-38",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-39",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-40",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-41",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-42",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-43",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-44",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-45",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-46",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-47",
+    "kind": "ignored",
+    "expected": false
+  },
+  {
+    "name": "comment-48",
+    "kind": "comment",
+    "expected": true
+  },
+  {
+    "name": "unrelated-49",
+    "kind": "unrelated",
+    "expected": true
+  },
+  {
+    "name": "rename-50",
+    "kind": "rename",
+    "expected": false
+  },
+  {
+    "name": "delete-51",
+    "kind": "delete",
+    "expected": false
+  },
+  {
+    "name": "binary-52",
+    "kind": "binary",
+    "expected": false
+  },
+  {
+    "name": "branch-53",
+    "kind": "branch",
+    "expected": true
+  },
+  {
+    "name": "symlink-54",
+    "kind": "symlink",
+    "expected": false
+  },
+  {
+    "name": "ignored-55",
+    "kind": "ignored",
+    "expected": false
+  }
+]

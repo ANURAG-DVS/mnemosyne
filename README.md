@@ -18,22 +18,25 @@ flowchart LR
 
 ## 30-second quickstart
 
-The quickstart assumes Node 24 and installed dependencies. Run the one-time setup from a checkout of this project.
+The quickstart assumes Node 24 and Git. Embedded mode uses the built-in SQLite module. Run the one-time setup from a checkout of this project.
 
 ```sh
 npm ci
+npm run build:package
 npm link
 ```
 
 Then, from a repository you want Mnemosyne to remember:
 
 ```sh
-npx --offline mnemosyne init
+mnemosyne init
 mnemosyne install --all
 mnemosyne status
 ```
 
-The local package supplies the `mnemosyne` binary. An absolute path to `cli/main.ts` also works. Embedded mode is the default without server settings. Set `MNEMOSYNE_MODEL_DOWNLOAD=false` to restrict model loading to cache, or `MNEMOSYNE_EMBEDDINGS=false` to use FTS5 alone. A small synthetic Run 1 fixture initialized and completed its first offline search in 0.568 seconds after dependencies were installed. [Verification ledger](TASKS.md)
+The local package supplies the `mnemosyne` binary. The package remains private and is distributed from a checkout or local npm tarball. Its Node engine floor is 20, while Node 24 is recommended for embedded SQLite and the development test suite. Embedded mode is the default without server settings. Set `MNEMOSYNE_MODEL_DOWNLOAD=false` to restrict model loading to cache, or `MNEMOSYNE_EMBEDDINGS=false` to use FTS5 alone. A small synthetic Run 1 fixture initialized and completed its first offline search in 0.568 seconds after dependencies were installed. [Verification ledger](TASKS.md)
+
+For a temporary terminal walkthrough, run `sh scripts/demo.sh` after building the package. It creates and removes a synthetic Git repository.
 
 ```sh
 mnemosyne remember 'INVARIANT: Keep the signed manifest with the release.'
@@ -45,26 +48,26 @@ For the embedded dashboard, run `npm run build` in the Mnemosyne checkout and `m
 
 ## What survives a context reset
 
-| Capability | Raw conversation compaction | Naive vector memory | Mnemosyne |
-|---|---|---|---|
-| Constraint and decision recovery | Depends on the retained summary | Depends on retrieval rank | Pinned constraints and a separate handoff checkpoint |
-| Symbol and Git invalidation | Manual recheck | Requires a separate evidence layer | Checks file and declaration hashes against Git observations |
-| Cross-harness sharing | Session-local | Depends on the integration | Shared MCP protocol and linked worktree storage |
-| Zero-infrastructure local mode | Depends on the harness | Depends on the vector store | SQLite and FTS5 with optional local MiniLM |
-| Secret redaction | Depends on the harness | Depends on ingestion | CLI and storage redaction stages with path exclusions |
-| Progressive disclosure | Summary only | Often returns matched chunks | Recovery brief, compact index, and selected evidence |
+| Capability                       | Raw conversation compaction     | Naive vector memory                | Mnemosyne                                                   |
+| -------------------------------- | ------------------------------- | ---------------------------------- | ----------------------------------------------------------- |
+| Constraint and decision recovery | Depends on the retained summary | Depends on retrieval rank          | Pinned constraints and a separate handoff checkpoint        |
+| Symbol and Git invalidation      | Manual recheck                  | Requires a separate evidence layer | Checks file and declaration hashes against Git observations |
+| Cross-harness sharing            | Session-local                   | Depends on the integration         | Shared MCP protocol and linked worktree storage             |
+| Zero-infrastructure local mode   | Depends on the harness          | Depends on the vector store        | SQLite and FTS5 with optional local MiniLM                  |
+| Secret redaction                 | Depends on the harness          | Depends on ingestion               | CLI and storage redaction stages with path exclusions       |
+| Progressive disclosure           | Summary only                    | Often returns matched chunks       | Recovery brief, compact index, and selected evidence        |
 
 ## Harnesses and Git worktrees
 
-| Harness | Install behavior |
-|---|---|
-| Claude Code | Project MCP config and local lifecycle hooks, including PreCompact. |
-| Codex CLI | Project MCP config and hooks. Review the generated hooks with `/hooks`. |
-| Cursor | Project MCP config and a workspace rule. |
-| Windsurf | Workspace rule and a snippet to merge into the user MCP config. |
-| OpenCode | Project MCP and instructions. For an existing JSONC configuration, merge the generated snippet and add `.opencode/mnemosyne.md` to `instructions`. |
-| Gemini CLI | Project MCP, lifecycle hooks and a starter `GEMINI.md` if absent. |
-| Generic or CI | `mnemosyne install generic` creates a wrapper. Pipe observable JSON to `mnemosyne hook generic` or run the wrapper with `sh`. |
+| Harness       | Install behavior                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code   | Project MCP config and local lifecycle hooks, including PreCompact.                                                                                |
+| Codex CLI     | Project MCP config and hooks. Review the generated hooks with `/hooks`.                                                                            |
+| Cursor        | Project MCP config and a workspace rule.                                                                                                           |
+| Windsurf      | Workspace rule and a snippet to merge into the user MCP config.                                                                                    |
+| OpenCode      | Project MCP and instructions. For an existing JSONC configuration, merge the generated snippet and add `.opencode/mnemosyne.md` to `instructions`. |
+| Gemini CLI    | Project MCP, lifecycle hooks and a starter `GEMINI.md` if absent.                                                                                  |
+| Generic or CI | `mnemosyne install generic` creates a wrapper. Pipe observable JSON to `mnemosyne hook generic` or run the wrapper with `sh`.                      |
 
 The MCP tools cover recovery, index search, selected evidence, pre-edit checks, recording, timeline, handoffs and explicit verification or purge. See the [MCP and HTTP contracts](API.md) and [harness configuration references](OPERATIONS.md#harness-configuration).
 
@@ -74,12 +77,12 @@ Run `mnemosyne sync-docs --managed` to export reviewed invariants and settled de
 
 ## Measured results
 
-| Fixture | Result | Reproduce |
-|---|---|---|
-| Simulated compaction | Mnemosyne retained each of the three signals in 30/30 turns. Static Markdown retained the pinned rule in 30/30. | `node benchmarks/compaction-survival.ts` |
-| Real Git staleness | File and symbol grounding matched 4/4 expected states. The ungrounded baseline matched 2/4. | `node benchmarks/staleness-precision.ts` |
-| 10,000-memory embedded retrieval | 3.467 ms p50, 3.821 ms p95, 4.174 ms p99. Index plus one evidence record used 73.2% fewer tokens than the flat eight-result response. | `node benchmarks/scale-latency.ts` |
-| 10,000-memory server retrieval | 607.406 ms p50, 696.512 ms p95, 1050.072 ms p99. Index plus one evidence record used 73.1% fewer tokens. | `MNEMOSYNE_BENCH_SERVER=true node benchmarks/scale-latency.ts` with a configured server |
+| Fixture                          | Result                                                                                                                                | Reproduce                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Simulated compaction             | Mnemosyne retained each of the three signals in 30/30 turns. Static Markdown retained the pinned rule in 30/30.                       | `node benchmarks/compaction-survival.ts`                                                |
+| Real Git staleness               | File and symbol grounding matched 4/4 expected states. The ungrounded baseline matched 2/4.                                           | `node benchmarks/staleness-precision.ts`                                                |
+| 10,000-memory embedded retrieval | 3.958 ms p50, 4.835 ms p95, 5.363 ms p99. Index plus one evidence record used 73.3% fewer tokens than the flat eight-result response. | `node benchmarks/scale-latency.ts`                                                      |
+| 10,000-memory server retrieval   | 481.026 ms p50, 541.761 ms p95, 599.831 ms p99. Index plus one evidence record used 73.1% fewer tokens.                               | `MNEMOSYNE_BENCH_SERVER=true node benchmarks/scale-latency.ts` with a configured server |
 
 The compaction exercise is deterministic and uses simulated context truncation. The retrieval data is synthetic. See [hardware, commands and exact outputs](BENCHMARK.md).
 

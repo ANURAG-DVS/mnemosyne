@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Added a 100-sample multilingual signal corpus, 56 committed Git mutation cases and 12 synthetic redaction vectors. Added compiled npm packaging, package and documentation audits, and a temporary-repository MCP walkthrough.
+
+The local release sweep passed 43 TypeScript tests, 10 Java tests and four Python tests. One opt-in neural test and the live Chrome check were skipped. Both scale benchmarks completed. The package remains private. See VERIFICATION.json and TASKS.md for measurements and open gates.
+
 Added a local Java and PostgreSQL memory workflow with event redaction, evidence, idempotent ingestion, scoped retrieval, cited briefings, REST APIs and MCP tools.
 
 Added Codex and Claude hook adapters, durable capture, process recovery, retry limits, queue retention and recoverable project-token rotation.

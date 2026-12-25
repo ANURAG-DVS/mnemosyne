@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "bin": {
-    "mnemosyne": "cli/main.ts"
+    "mnemosyne": "dist/cli/main.js"
   },
   "scripts": {
     "test": "node --test --test-concurrency=2 tests/*.test.ts",
-    "build": "tsc --noEmit && vite build ui --outDir ../src/main/resources/static --emptyOutDir"
+    "build": "tsc --noEmit && vite build ui --outDir ../src/main/resources/static --emptyOutDir",
+    "build:package": "npm run build && node scripts/build-package.mjs",
+    "prepack": "npm run build:package"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
@@ -40,13 +42,13 @@
     "@huggingface/transformers": "^3.8.1"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=20"
   },
   "files": [
-    "cli",
-    "schemas",
-    "src/main/resources/static",
-    "README.md",
-    "LICENSE"
-  ]
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./dist/cli/core.js"
+  }
 }
